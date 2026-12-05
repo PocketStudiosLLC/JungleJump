@@ -1,0 +1,7 @@
+.godot/
+*.import.tmp
+/android/
+export_credentials.cfg
+/build/
+*.keystore
+*.jks

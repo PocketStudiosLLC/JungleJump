@@ -1,0 +1,105 @@
+{
+ "frame_size": [
+  48,
+  48
+ ],
+ "animations": [
+  {
+   "name": "idle",
+   "first": 0,
+   "count": 4,
+   "fps": 6,
+   "loop": true,
+   "strip": "spider_idle.png"
+  },
+  {
+   "name": "blink",
+   "first": 4,
+   "count": 2,
+   "fps": 10,
+   "loop": false,
+   "strip": "spider_blink.png"
+  },
+  {
+   "name": "cling",
+   "first": 6,
+   "count": 4,
+   "fps": 6,
+   "loop": true,
+   "strip": "spider_cling.png"
+  },
+  {
+   "name": "crouch",
+   "first": 10,
+   "count": 2,
+   "fps": 12,
+   "loop": false,
+   "strip": "spider_crouch.png"
+  },
+  {
+   "name": "leap",
+   "first": 12,
+   "count": 2,
+   "fps": 12,
+   "loop": false,
+   "strip": "spider_leap.png"
+  },
+  {
+   "name": "air",
+   "first": 14,
+   "count": 2,
+   "fps": 10,
+   "loop": true,
+   "strip": "spider_air.png"
+  },
+  {
+   "name": "land",
+   "first": 16,
+   "count": 3,
+   "fps": 14,
+   "loop": false,
+   "strip": "spider_land.png"
+  },
+  {
+   "name": "hang",
+   "first": 19,
+   "count": 4,
+   "fps": 6,
+   "loop": true,
+   "strip": "spider_hang.png"
+  },
+  {
+   "name": "aim",
+   "first": 23,
+   "count": 3,
+   "fps": 10,
+   "loop": false,
+   "strip": "spider_aim.png"
+  },
+  {
+   "name": "struggle",
+   "first": 26,
+   "count": 4,
+   "fps": 14,
+   "loop": true,
+   "strip": "spider_struggle.png"
+  },
+  {
+   "name": "hit",
+   "first": 30,
+   "count": 4,
+   "fps": 14,
+   "loop": false,
+   "strip": "spider_hit.png"
+  },
+  {
+   "name": "fall",
+   "first": 34,
+   "count": 2,
+   "fps": 10,
+   "loop": true,
+   "strip": "spider_fall.png"
+  }
+ ],
+ "sheet": "spider_all.png"
+}

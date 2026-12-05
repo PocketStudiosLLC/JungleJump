@@ -1,0 +1,50 @@
+; Engine configuration file.
+config_version=5
+
+[application]
+
+config/name="Jungle Jump"
+run/main_scene="res://scenes/main_menu.tscn"
+config/features=PackedStringArray("4.7", "Mobile")
+config/icon="res://assets/icons/icon_192.png"
+
+[application.boot_splash]
+bg_color=Color(0.027, 0.039, 0.094, 1)
+image="res://spider/spider_velvet_pixel_8x.png"
+fullsize=false
+use_filter=false
+
+[autoload]
+
+GameState="*res://scripts/autoload/game_state.gd"
+AdService="*res://scripts/autoload/ad_service.gd"
+Audio="*res://scripts/autoload/audio.gd"
+
+[display]
+
+window/size/viewport_width=720
+window/size/viewport_height=1280
+window/size/window_width_override=450
+window/size/window_height_override=800
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=1
+
+[input_devices]
+
+pointing/emulate_mouse_from_touch=true
+
+[physics]
+
+common/physics_ticks_per_second=60
+
+[rendering]
+
+rendering_device/fallback_to_opengl3=true
+
+renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="mobile"
+textures/canvas_textures/default_texture_filter=0
+textures/vram_compression/import_etc2_astc=true
+2d/snap/snap_2d_transforms_to_pixel=true
+environment/defaults/default_clear_color=Color(0.027, 0.039, 0.094, 1)

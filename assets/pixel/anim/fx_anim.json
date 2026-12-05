@@ -1,0 +1,121 @@
+{
+ "frame_size": [
+  32,
+  32
+ ],
+ "animations": [
+  {
+   "name": "jump_dust",
+   "first": 0,
+   "count": 5,
+   "fps": 16,
+   "loop": false,
+   "strip": "fx_jump_dust.png"
+  },
+  {
+   "name": "land_impact",
+   "first": 5,
+   "count": 4,
+   "fps": 16,
+   "loop": false,
+   "strip": "fx_land_impact.png"
+  },
+  {
+   "name": "hit_spark",
+   "first": 9,
+   "count": 4,
+   "fps": 18,
+   "loop": false,
+   "strip": "fx_hit_spark.png"
+  },
+  {
+   "name": "stun_stars",
+   "first": 13,
+   "count": 4,
+   "fps": 10,
+   "loop": true,
+   "strip": "fx_stun_stars.png"
+  },
+  {
+   "name": "boing_ring",
+   "first": 17,
+   "count": 4,
+   "fps": 16,
+   "loop": false,
+   "strip": "fx_boing_ring.png"
+  },
+  {
+   "name": "spore_puff",
+   "first": 21,
+   "count": 5,
+   "fps": 12,
+   "loop": false,
+   "strip": "fx_spore_puff.png"
+  },
+  {
+   "name": "coin_pop",
+   "first": 26,
+   "count": 6,
+   "fps": 10,
+   "loop": false,
+   "strip": "fx_coin_pop.png"
+  },
+  {
+   "name": "sweat_drop",
+   "first": 32,
+   "count": 3,
+   "fps": 8,
+   "loop": true,
+   "strip": "fx_sweat_drop.png"
+  },
+  {
+   "name": "vine_snap",
+   "first": 35,
+   "count": 4,
+   "fps": 14,
+   "loop": false,
+   "strip": "fx_vine_snap.png"
+  },
+  {
+   "name": "leaf_trail",
+   "first": 39,
+   "count": 4,
+   "fps": 10,
+   "loop": true,
+   "strip": "fx_leaf_trail.png"
+  },
+  {
+   "name": "confetti_leaves",
+   "first": 43,
+   "count": 4,
+   "fps": 8,
+   "loop": true,
+   "strip": "fx_confetti_leaves.png"
+  },
+  {
+   "name": "grip_scrape",
+   "first": 47,
+   "count": 3,
+   "fps": 10,
+   "loop": true,
+   "strip": "fx_grip_scrape.png"
+  },
+  {
+   "name": "aim_dot",
+   "first": 50,
+   "count": 1,
+   "fps": 1,
+   "loop": false,
+   "strip": "fx_aim_dot.png"
+  },
+  {
+   "name": "aim_head",
+   "first": 51,
+   "count": 1,
+   "fps": 1,
+   "loop": false,
+   "strip": "fx_aim_head.png"
+  }
+ ],
+ "sheet": "fx_all.png"
+}

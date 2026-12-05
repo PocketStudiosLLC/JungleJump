@@ -1,0 +1,532 @@
+extends Node2D
+## One run: camera, scrolling, spawning, zones, boss, power-ups, scoring,
+## fall/revive/game over.
+
+enum Phase { PLAYING, REVIVE, OVER }
+
+const MENU_SCENE := "res://scenes/main_menu.tscn"
+
+var phase := Phase.PLAYING
+var rng := RandomNumberGenerator.new()
+var objects: Array[JJObject] = []
+
+var camera: Camera2D
+var cam_y := 0.0
+var start_y := 0.0
+var scroll_started := false
+var scroll_timer := 0.0
+var scroll_factor := 1.0
+var shake := 0.0
+
+var max_height_m := 0.0
+var run_coins := 0
+var run_time := 0.0
+var next_milestone_m := 250
+var passed_best := false
+var revive_used := false
+var hint_stage := 0  # 0 = leap hint, 1 = waiting for first hang, 2 = aim hint, 3 = done
+
+# Zones / power-ups / boss
+var zone_index := 0
+var grip_mult := 1.0
+var hazard_scale := 1.0
+var slowmo_left := 0.0
+var lantern_left := 0.0
+var next_monkey_m := Tuning.MONKEY_FIRST_M
+var monkey_count := 0
+var monkey: RivalMonkey = null
+var _danger_on := false
+
+var world: Node2D
+var player: Spider
+var walls: Walls
+var backdrop: Backdrop
+var generator: LevelGenerator
+var hud: Hud
+var overlays: Overlays
+var darkness: Darkness
+var _bg_grad: Gradient
+var _modulate: CanvasModulate
+var _rain: CPUParticles2D
+var _stars: CPUParticles2D
+
+
+func _ready() -> void:
+	rng.randomize()
+	print("Jungle Jump run seed: ", rng.seed)
+	_build_background()
+
+	camera = Camera2D.new()
+	camera.zoom = Vector2(Tuning.ZOOM, Tuning.ZOOM)
+	add_child(camera)
+	camera.make_current()
+	_build_particles()
+
+	_modulate = CanvasModulate.new()
+	add_child(_modulate)
+	backdrop = Backdrop.new()
+	add_child(backdrop)
+	walls = Walls.new()
+	add_child(walls)
+	add_child(Decor.new(Decor.Type.GROUND))
+	if GameState.best_height_m > 0:
+		var best := Decor.new(Decor.Type.BEST_LINE)
+		best.position.y = start_y - GameState.best_height_m * Tuning.PX_PER_M
+		add_child(best)
+
+	world = Node2D.new()
+	world.z_index = 6
+	add_child(world)
+
+	player = Spider.new()
+	player.game = self
+	add_child(player)
+	player.place_on_wall(-1, start_y)
+	player.leaped.connect(_on_leaped)
+	player.landed.connect(func(): GameState.haptic(10))
+	player.bounced.connect(func(): GameState.haptic(25))
+	player.hit_taken.connect(_on_hit)
+	player.hang_started.connect(_on_hang_started)
+	player.taxi_finished.connect(func(): hud.set_power("taxi", 0.0))
+
+	cam_y = start_y - view_size().y * Tuning.PLAYER_SCREEN_OFFSET
+	camera.position = Vector2(Tuning.WORLD_W * 0.5, cam_y)
+	generator = LevelGenerator.new(self, rng, start_y)
+	generator.ensure_ahead(cam_top())
+	walls.follow(cam_top(), view_size().y)
+
+	hud = Hud.new()
+	add_child(hud)
+	hud.pause_pressed.connect(_pause)
+	hud.show_hint("Tap to leap")
+
+	darkness = Darkness.new()
+	add_child(darkness)
+
+	overlays = Overlays.new()
+	add_child(overlays)
+	overlays.resume_requested.connect(_resume)
+	overlays.restart_requested.connect(_restart)
+	overlays.home_requested.connect(_home)
+	overlays.revive_accepted.connect(_on_revive_accepted)
+	overlays.revive_declined.connect(_game_over)
+
+	_apply_zone(0.0, true)
+	Audio.play_music()
+	Audio.set_intensity(0.0)
+
+
+# ---------------------------------------------------------------- queries
+
+func view_size() -> Vector2:
+	return get_viewport_rect().size / Tuning.ZOOM
+
+
+func cam_top() -> float:
+	return cam_y - view_size().y * 0.5
+
+
+func cam_bottom() -> float:
+	return cam_y + view_size().y * 0.5
+
+
+func height_at(y: float) -> float:
+	return (start_y - y) / Tuning.PX_PER_M
+
+
+func add_object(o: JJObject) -> void:
+	o.game = self
+	world.add_child(o)
+	objects.append(o)
+	o.tree_exiting.connect(func(): objects.erase(o))
+
+
+func wall_effect_at(r: Rect2, wall_side: int, kind: JJObject.Kind) -> bool:
+	for o: JJObject in objects:
+		if is_instance_valid(o) and o.kind == kind and o.side == wall_side and o.overlaps(r):
+			return true
+	return false
+
+
+func crumble_at(r: Rect2, wall_side: int) -> CrumbleBark:
+	for o: JJObject in objects:
+		if is_instance_valid(o) and o.kind == JJObject.Kind.CRUMBLE and o.side == wall_side and o.overlaps(r):
+			return o as CrumbleBark
+	return null
+
+
+func wall_blocked(r: Rect2, wall_side: int) -> bool:
+	for o: JJObject in objects:
+		if is_instance_valid(o) and o.kind == JJObject.Kind.CRUMBLE and o.side == wall_side and (o as CrumbleBark).blocks(r):
+			return true
+	return false
+
+
+# ---------------------------------------------------------------- loop
+
+func _physics_process(delta: float) -> void:
+	if phase != Phase.PLAYING:
+		return
+	run_time += delta
+	var vs := view_size()
+
+	if player.started and not scroll_started:
+		scroll_timer += delta
+		scroll_started = scroll_timer >= Tuning.SCROLL_START_DELAY
+	if player.aiming:
+		scroll_factor = 0.0
+	else:
+		scroll_factor = move_toward(scroll_factor, 1.0, delta / Tuning.SCROLL_RESUME_EASE)
+	if scroll_started:
+		cam_y -= Tuning.scroll_speed(max_height_m) * scroll_factor * delta
+	cam_y = minf(cam_y, player.position.y - vs.y * Tuning.PLAYER_SCREEN_OFFSET)
+
+	shake = maxf(shake - delta * 20.0, 0.0)
+	var offset := Vector2(randf_range(-1, 1), randf_range(-1, 1)) * shake
+	camera.position = Vector2(Tuning.WORLD_W * 0.5, cam_y) + offset
+
+	var h := height_at(player.position.y)
+	if h > max_height_m:
+		max_height_m = h
+		_on_new_height()
+
+	_update_powerups(delta)
+	_apply_zone(max_height_m)
+
+	var dist := cam_bottom() - player.position.y
+	var danger := clampf(1.0 - dist / (vs.y * 0.3), 0.0, 1.0)
+	hud.set_danger(danger)
+	var want_beat := danger > 0.35
+	if want_beat != _danger_on:
+		_danger_on = want_beat
+		Audio.loop("heartbeat", want_beat, -2.0)
+
+	walls.follow(cam_top(), vs.y)
+	generator.ensure_ahead(cam_top())
+	_cleanup()
+	_maybe_spawn_monkey()
+
+	var screen_pos := (player.position - camera.get_screen_center_position()) * Tuning.ZOOM + get_viewport_rect().size * 0.5
+	var radius := 260.0 if lantern_left <= 0.0 else 520.0
+	darkness.update(screen_pos, _current_pal.get("dark", 0.0), radius)
+
+	if player.position.y - Tuning.SPIDER_HALF.y > cam_bottom():
+		_on_fell()
+
+
+func _on_new_height() -> void:
+	hud.set_height(int(max_height_m))
+	var coins := int(max_height_m / Tuning.COIN_EVERY_M)
+	if coins > run_coins:
+		run_coins = coins
+		hud.set_coins(run_coins, true)
+		Audio.sfx("coin")
+	while max_height_m >= next_milestone_m:
+		hud.show_banner("%d m!" % next_milestone_m)
+		hud.confetti()
+		Audio.sfx("milestone")
+		GameState.haptic(30)
+		next_milestone_m = Tuning.next_milestone(next_milestone_m)
+	if not passed_best and GameState.best_height_m > 0 and max_height_m > GameState.best_height_m:
+		passed_best = true
+		hud.show_banner("NEW BEST!")
+		hud.confetti()
+		Audio.sfx("fanfare")
+	Audio.set_intensity(clampf((max_height_m - 150.0) / 600.0, 0.0, 1.0))
+
+
+func _cleanup() -> void:
+	var limit := cam_bottom() + 140.0
+	for o: JJObject in objects.duplicate():
+		if not is_instance_valid(o):
+			continue
+		if o.kind == JJObject.Kind.DROP or o.kind == JJObject.Kind.MONKEY or o.kind == JJObject.Kind.HORNBILL:
+			continue
+		if o.global_position.y > limit:
+			o.queue_free()
+
+
+# ---------------------------------------------------------------- zones
+
+var _current_pal: Dictionary = {}
+
+
+func _apply_zone(h: float, force := false) -> void:
+	var idx := Zones.index_at(h)
+	if idx != zone_index or force:
+		if not force:
+			hud.show_banner(Zones.LIST[idx].name)
+			Audio.sfx("fanfare", -6.0)
+		zone_index = idx
+	var pal := Zones.blend_at(h)
+	_current_pal = pal
+	_bg_grad.set_color(0, pal.bg_top)
+	_bg_grad.set_color(1, pal.bg_bot)
+	_modulate.color = pal.tint
+	backdrop.apply(pal)
+	grip_mult = lerpf(1.0, Tuning.STORM_GRIP_MULT, pal.rain)
+	_rain.emitting = pal.rain > 0.3
+	_stars.modulate.a = pal.stars
+	_stars.emitting = pal.stars > 0.05
+
+
+# ---------------------------------------------------------------- power-ups / boss
+
+func collect_powerup(p: PowerUp) -> void:
+	if not p.active:
+		return
+	p.collect()
+	Audio.sfx("powerup")
+	GameState.haptic(20)
+	GameState.stat_add("powerups", 1)
+	match p.ptype:
+		"helmet":
+			player.set_helmet(true)
+			hud.set_power("helmet", -1.0)
+		"taxi":
+			player.start_taxi(Tuning.TAXI_M * Tuning.PX_PER_M)
+			hud.set_power("taxi", -1.0)
+		"slowmo":
+			slowmo_left = Tuning.SLOWMO_TIME
+			Audio.sfx("slowmo")
+		"lantern":
+			lantern_left = Tuning.LANTERN_TIME
+
+
+func _update_powerups(delta: float) -> void:
+	if slowmo_left > 0.0:
+		slowmo_left = maxf(slowmo_left - delta, 0.0)
+		hud.set_power("slowmo", slowmo_left / Tuning.SLOWMO_TIME)
+	hazard_scale = move_toward(hazard_scale, Tuning.SLOWMO_SCALE if slowmo_left > 0.0 else 1.0, delta * 3.0)
+	if lantern_left > 0.0:
+		lantern_left = maxf(lantern_left - delta, 0.0)
+		hud.set_power("lantern", lantern_left / Tuning.LANTERN_TIME)
+	if not player.has_helmet:
+		hud.set_power("helmet", 0.0)
+
+
+func _maybe_spawn_monkey() -> void:
+	if monkey != null or max_height_m < next_monkey_m:
+		return
+	monkey = RivalMonkey.new(monkey_count)
+	add_object(monkey)
+	monkey.finished.connect(func():
+		monkey = null
+		hud.show_banner("Monkey fled!"))
+	monkey_count += 1
+	next_monkey_m += Tuning.MONKEY_EVERY_M
+	hud.show_banner("RIVAL MONKEY!")
+
+
+# ---------------------------------------------------------------- events
+
+func _unhandled_input(event: InputEvent) -> void:
+	if phase != Phase.PLAYING or get_tree().paused:
+		return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			player.on_press(event.position)
+		else:
+			player.on_release(event.position)
+	elif event is InputEventMouseMotion and (event.button_mask & MOUSE_BUTTON_MASK_LEFT):
+		player.on_drag(event.position)
+	elif event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_SPACE:
+			player.on_press(Vector2.ZERO)
+			player.on_release(Vector2.ZERO)
+		elif event.keycode == KEY_ESCAPE:
+			_pause()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		if phase == Phase.PLAYING and not get_tree().paused:
+			_pause()
+
+
+func _on_leaped() -> void:
+	if hint_stage == 0:
+		hint_stage = 1
+		hud.hide_hint()
+	elif hint_stage == 2:
+		hint_stage = 3
+		hud.hide_hint()
+
+
+func _on_hang_started() -> void:
+	if hint_stage <= 1:
+		hint_stage = 2
+		hud.show_hint("Hold, pull back, release")
+
+
+func _on_hit() -> void:
+	shake = 4.0
+	GameState.haptic(60)
+
+
+func death_cause() -> String:
+	if player.last_hit_kind >= 0 and player.clock - player.last_hit_time < 4.0:
+		return JJObject.KIND_NAMES[player.last_hit_kind]
+	if player.state == Spider.State.CLING:
+		return "slipped"
+	if player.state == Spider.State.AIR and player.velocity.x == 0.0:
+		return "dropped"
+	return "fell behind"
+
+
+func _on_fell() -> void:
+	Audio.stop_loops()
+	_danger_on = false
+	if not revive_used and AdService.is_rewarded_available():
+		phase = Phase.REVIVE
+		get_tree().paused = true
+		overlays.show_revive()
+	else:
+		_game_over()
+
+
+func _on_revive_accepted() -> void:
+	overlays.close()
+	AdService.show_rewarded(_revive, _game_over)
+
+
+func _revive() -> void:
+	revive_used = true
+	var vs := view_size()
+	var top := cam_top()
+	for o: JJObject in objects.duplicate():
+		if is_instance_valid(o) and o.is_hazard and o.kind != JJObject.Kind.MONKEY and o.global_position.y > top - vs.y * 0.2:
+			o.queue_free()
+	var wall_side := -1 if player.position.x < Tuning.WORLD_W * 0.5 else 1
+	player.place_on_wall(wall_side, cam_y + vs.y * 0.17)
+	player.grant_invuln(Tuning.REVIVE_INVULN)
+	scroll_factor = 0.0
+	phase = Phase.PLAYING
+	get_tree().paused = false
+	Audio.sfx("revive")
+	GameState.stat_add("revives", 1)
+
+
+func _game_over() -> void:
+	if phase == Phase.OVER:
+		return
+	phase = Phase.OVER
+	get_tree().paused = true
+	Audio.stop_loops()
+	Audio.sfx("gameover")
+	var height := int(max_height_m)
+	var cause := death_cause()
+	var new_best := GameState.record_run(height, run_coins, cause, run_time)
+	overlays.show_game_over(height, GameState.best_height_m, run_coins, new_best, cause)
+
+
+func _pause() -> void:
+	if phase != Phase.PLAYING:
+		return
+	get_tree().paused = true
+	overlays.show_pause()
+
+
+func _resume() -> void:
+	overlays.close()
+	get_tree().paused = false
+
+
+func _restart() -> void:
+	Audio.stop_loops()
+	get_tree().paused = false
+	get_tree().reload_current_scene()
+
+
+func _home() -> void:
+	Audio.stop_loops()
+	get_tree().paused = false
+	get_tree().change_scene_to_file(MENU_SCENE)
+
+
+func _exit_tree() -> void:
+	Audio.stop_loops()
+
+
+# ---------------------------------------------------------------- dressing
+
+func _build_background() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = -10
+	add_child(layer)
+	var bg := TextureRect.new()
+	_bg_grad = Gradient.new()
+	_bg_grad.set_color(0, Color("070a18"))
+	_bg_grad.set_color(1, Color("0f2329"))
+	var gt := GradientTexture2D.new()
+	gt.gradient = _bg_grad
+	gt.fill_to = Vector2(0, 1)
+	gt.width = 4
+	gt.height = 128
+	bg.texture = gt
+	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bg.stretch_mode = TextureRect.STRETCH_SCALE
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(bg)
+
+
+func _build_particles() -> void:
+	var ff := CPUParticles2D.new()
+	ff.texture = Art.tex("firefly")
+	ff.local_coords = false
+	ff.amount = 14
+	ff.lifetime = 5.0
+	ff.preprocess = 5.0
+	ff.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	ff.emission_rect_extents = Vector2(110, 240)
+	ff.gravity = Vector2(0, -3)
+	ff.direction = Vector2(0, -1)
+	ff.spread = 180.0
+	ff.initial_velocity_min = 2.0
+	ff.initial_velocity_max = 8.0
+	var ramp := Gradient.new()
+	ramp.offsets = PackedFloat32Array([0.0, 0.3, 0.7, 1.0])
+	ramp.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 0.9), Color(1, 1, 1, 0.9), Color(1, 1, 1, 0)])
+	ff.color_ramp = ramp
+	ff.z_index = 1
+	camera.add_child(ff)
+
+	_rain = CPUParticles2D.new()
+	_rain.emitting = false
+	_rain.local_coords = false
+	_rain.amount = 90
+	_rain.lifetime = 0.6
+	_rain.position = Vector2(0, -260)
+	_rain.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	_rain.emission_rect_extents = Vector2(140, 10)
+	_rain.direction = Vector2(-0.15, 1)
+	_rain.spread = 2.0
+	_rain.gravity = Vector2.ZERO
+	_rain.initial_velocity_min = 700.0
+	_rain.initial_velocity_max = 820.0
+	_rain.scale_amount_min = 1.0
+	_rain.scale_amount_max = 1.0
+	_rain.color = Color(0.7, 0.8, 1.0, 0.45)
+	_rain.z_index = 35
+	var drop := Image.create(1, 6, false, Image.FORMAT_RGBA8)
+	drop.fill(Color.WHITE)
+	_rain.texture = ImageTexture.create_from_image(drop)
+	camera.add_child(_rain)
+
+	_stars = CPUParticles2D.new()
+	_stars.emitting = false
+	_stars.amount = 40
+	_stars.lifetime = 6.0
+	_stars.preprocess = 6.0
+	_stars.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	_stars.emission_rect_extents = Vector2(130, 240)
+	_stars.gravity = Vector2.ZERO
+	_stars.initial_velocity_max = 0.0
+	_stars.scale_amount_min = 0.6
+	_stars.scale_amount_max = 1.4
+	var sramp := Gradient.new()
+	sramp.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
+	sramp.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 0.9), Color(1, 1, 1, 0)])
+	_stars.color_ramp = sramp
+	_stars.z_index = -40
+	camera.add_child(_stars)
