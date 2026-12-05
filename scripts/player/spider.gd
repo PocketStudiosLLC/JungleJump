@@ -13,6 +13,8 @@ signal taxi_finished
 
 enum State { CLING, AIR, HANG, STUN, TAXI }
 
+var leap_held := false  # finger still down since a wall leap
+
 var game: Node
 var state: State = State.CLING
 var side := -1
@@ -149,6 +151,12 @@ func on_drag(pos: Vector2) -> void:
 
 
 func on_release(pos: Vector2) -> void:
+	if state == State.AIR and leap_held and clock - leave_time < 0.5:
+		# Quick tap = short hop: let go while still rising and the leap is cut.
+		leap_held = false
+		if velocity.y < 0.0:
+			velocity.y *= Tuning.LEAP_CUT
+		return
 	if state != State.HANG or not aiming:
 		return
 	drag = (press_pos - pos) / Tuning.ZOOM
@@ -318,6 +326,7 @@ func _leaving_past(o: JJObject) -> bool:
 
 
 func _leap() -> void:
+	leap_held = true
 	leave_side = side
 	leave_time = clock
 	started = true
@@ -330,6 +339,7 @@ func _leap() -> void:
 
 
 func _land(wall_side: int, notify := true) -> void:
+	leap_held = false
 	state = State.CLING
 	side = wall_side
 	position.x = Tuning.cling_x(wall_side)

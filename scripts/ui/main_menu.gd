@@ -26,10 +26,11 @@ func _ready() -> void:
 	var v := UIKit.vbox(28)
 	center.add_child(v)
 
-	v.add_child(UIKit.label("JUNGLE\nJUMP", 110, UIKit.RIM))
+	v.add_child(UIKit.label("SPIDER\nJUMP", 110, UIKit.RIM))
 
 	var holder := Control.new()
 	holder.custom_minimum_size = Vector2(288, 288)
+	holder.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	v.add_child(holder)
 	var spider := AnimatedSprite2D.new()
 	spider.sprite_frames = Art.spider_frames()
@@ -77,7 +78,7 @@ func _ready() -> void:
 
 	if int(GameState.stats.runs) > 0:
 		var sm := GameState.run_summary()
-		v.add_child(UIKit.label("%d runs  ·  median %d m" % [int(GameState.stats.runs), sm.median_m], 26, UIKit.MUTED))
+		v.add_child(UIKit.label("%d runs  -  median %d m" % [int(GameState.stats.runs), sm.median_m], 26, UIKit.MUTED))
 	Audio.play_music()
 	Audio.set_intensity(0.0)
 

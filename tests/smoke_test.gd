@@ -66,6 +66,19 @@ func _run() -> void:
 	var gain_m: float = (y0 - sp.position.y) / Tuning.PX_PER_M
 	check(gain_m > 3.0 and gain_m < 8.0, "leap climbs %.1f m" % gain_m)
 
+	# Quick tap (release while rising) = shorter hop
+	var yq: float = sp.position.y
+	sp.on_press(Vector2.ZERO)
+	await frames(4)
+	sp.on_release(Vector2.ZERO)
+	for i in 60:
+		await get_tree().physics_frame
+		if sp.state != Spider.State.AIR:
+			break
+	var quick_m: float = (yq - sp.position.y) / Tuning.PX_PER_M
+	check(sp.state == Spider.State.CLING and quick_m > 0.5 and quick_m < gain_m - 1.0,
+		"quick tap hops %.1f m vs held %.1f m" % [quick_m, gain_m])
+
 	# Grip fatigue
 	var yc: float = sp.position.y
 	await frames(int(Tuning.GRIP_TIME * 60) - 20)

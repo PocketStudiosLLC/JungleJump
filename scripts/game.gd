@@ -55,7 +55,7 @@ var pause_on_focus_loss := true  # tools turn this off
 
 func _ready() -> void:
 	rng.randomize()
-	print("Jungle Jump run seed: ", rng.seed)
+	print("SpiderJump run seed: ", rng.seed)
 	_build_background()
 
 	camera = Camera2D.new()
@@ -337,7 +337,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_SPACE:
 			player.on_press(Vector2.ZERO)
-			player.on_release(Vector2.ZERO)
+			if player.state == Spider.State.HANG:
+				player.on_release(Vector2.ZERO)
 		elif event.keycode == KEY_ESCAPE:
 			_pause()
 

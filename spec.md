@@ -1,4 +1,6 @@
-# Jungle Jump — Game Spec (v0.2)
+# SpiderJump — Game Spec (v0.2)
+
+> Renamed from "SpiderJump" on 2026-12-05. The repo and folder keep the old name; the Android package id is still the placeholder `com.junglejump.game`.
 
 > Status: **M0–M4 built; M5 (Android) builds a debug APK.** See §15 for build status and §12 for open questions.
 
@@ -8,7 +10,7 @@
 
 ## 1. Concept
 
-**Jungle Jump** is a vertical endless climber for Android and iOS. You play as a jumping spider leaping from tree to tree. The trunks run up the left and right edges of the phone screen, and you climb deeper into the jungle canopy. The camera climbs with you. If the spider falls below the bottom of the screen, the run ends. The higher you go, the more obstacles there are, the faster they move, and the more of them appear at once.
+**SpiderJump** is a vertical endless climber for Android and iOS. You play as a jumping spider leaping from tree to tree. The trunks run up the left and right edges of the phone screen, and you climb deeper into the jungle canopy. The camera climbs with you. If the spider falls below the bottom of the screen, the run ends. The higher you go, the more obstacles there are, the faster they move, and the more of them appear at once.
 
 - **Genre:** Endless vertical climber / one-touch arcade
 - **Orientation:** Portrait
@@ -47,7 +49,7 @@
 **Use one engine (Godot) for both platforms. Don't build in two engines.**
 - Godot exports the *same project* to an Android APK/AAB and an iOS Xcode project. Gameplay, art, levels, and UI are 100% shared. Only small platform glue differs: store billing, Game Center vs. Play Games, and ads.
 - Two engines (e.g. Godot for Android, Swift/SpriteKit for iOS) would mean **writing and balancing the game twice**. Every physics tweak or new hazard would need doing twice, and the two versions would drift apart. That only makes sense for a native-feature-heavy app, which this isn't.
-- **Why Godot fits Jungle Jump:** it's purely 2D, physics-light, and has a small scope. Godot's 2D renderer, Camera2D, particles, AnimationPlayer, and tilemaps cover everything in this spec. It's free, it runs on your Linux machine, and the export is small (~30–40 MB).
+- **Why Godot fits SpiderJump:** it's purely 2D, physics-light, and has a small scope. Godot's 2D renderer, Camera2D, particles, AnimationPlayer, and tilemaps cover everything in this spec. It's free, it runs on your Linux machine, and the export is small (~30–40 MB).
 - **Where Godot is weaker, and how we handle it:**
   - *Ads, IAP, and Game Center need community plugins* (e.g. the Godot AdMob plugin, StoreKit/Play Billing plugins). They work on both platforms, but are less polished than Unity's official SDKs. We handle this by hiding them behind service interfaces (`AdService`, `StoreService`) so a plugin can be swapped easily.
   - *iOS export needs a Mac or Mac CI.* This is true for **every** engine, including Unity and Flutter (see §2.3).

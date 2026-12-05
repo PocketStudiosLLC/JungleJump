@@ -16,6 +16,7 @@ const CLING_INSET := 14.0
 const LEAP_VX := 380.0
 const LEAP_VY := 360.0
 const TAP_BUFFER := 0.08
+const LEAP_CUT := 0.75           # quick tap: releasing while rising keeps this much upward speed
 const LEAVE_GRACE := 0.12        # spikes on the wall you just left can't snag you
 
 # Grip fatigue
@@ -33,8 +34,8 @@ const LAUNCH_MAX := 600.0
 const DEFAULT_LAUNCH := Vector2(140, -470)
 const TAP_MAX_DRAG := 6.0
 const PREVIEW_FRACTION := 0.6
-const HANG_FRAY_TIME := 3.0
-const HANG_SNAP_TIME := 4.5
+const HANG_FRAY_TIME := 4.5
+const HANG_SNAP_TIME := 6.0
 const REGRAB_COOLDOWN := 0.35
 
 # Helpers / hazards
