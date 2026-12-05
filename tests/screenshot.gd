@@ -16,6 +16,7 @@ func _ready() -> void:
 	menu.queue_free()
 
 	var game: Node = load("res://scenes/game.tscn").instantiate()
+	game.pause_on_focus_loss = false
 	add_child(game)
 	await _wait(30)
 	await _snap("game_start")

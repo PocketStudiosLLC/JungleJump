@@ -33,9 +33,7 @@ func _ready() -> void:
 	_sprite.flip_h = from_side > 0.0  # art faces right; flip when flying left
 	add_child(_sprite)
 	_arrow = Sprite2D.new()
-	_arrow.texture = Art.anim_tex("fx_aim_head.png")
-	_arrow.modulate = Color("ff4d6d")
-	_arrow.scale = Vector2(1.5, 1.5)
+	_arrow.texture = Art.tex("hornbill_warning")
 	_arrow.visible = false
 	add_child(_arrow)
 

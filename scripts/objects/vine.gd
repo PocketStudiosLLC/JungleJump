@@ -26,13 +26,10 @@ func _ready() -> void:
 	_line.region_rect = Rect2(0, 0, 16, length)
 	_line.position = Vector2(-8, 0)
 	add_child(_line)
-
-
-func _draw() -> void:
-	# Placeholder leaf clump at the anchor until the art agent supplies one.
-	for p in [Vector2(-6, -2), Vector2(5, -3), Vector2(0, -6), Vector2(-2, 1), Vector2(3, 2)]:
-		draw_circle(p, 5.0, Color("1d4a36"))
-	draw_circle(Vector2(1, -4), 3.0, Color("2f7a55"))
+	var anchor := Art.sprite("vine_anchor")
+	anchor.position = Vector2(0, -4)  # art: vine attaches 4 px below the sprite centre
+	anchor.z_index = 1
+	add_child(anchor)
 
 
 func _process(delta: float) -> void:

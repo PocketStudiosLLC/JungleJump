@@ -31,16 +31,17 @@ func _init(encounter_index: int) -> void:
 
 func _ready() -> void:
 	z_index = 4
+	var vine := Art.sprite("vine_tile", false)
+	vine.region_enabled = true
+	vine.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	vine.region_rect = Rect2(0, 0, 16, 380)
+	vine.position = Vector2(0, -400)
+	vine.z_index = -1
+	add_child(vine)
 	_sprite = Art.sprite("rival_monkey")
 	add_child(_sprite)
 	position = Vector2(Tuning.WORLD_W * 0.5, game.cam_top() + _offset_y)
 	Audio.sfx("hoot")
-
-
-func _draw() -> void:
-	# The vine it hangs from, up off the top of the screen.
-	draw_line(Vector2(8, -20), Vector2(8, -400), Color("2f6b4a"), 3.0)
-	draw_line(Vector2(9, -20), Vector2(9, -400), Color("1d4a36"), 1.0)
 
 
 func _physics_process(delta: float) -> void:

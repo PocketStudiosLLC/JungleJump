@@ -27,7 +27,11 @@ func load_game() -> void:
 	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
 	if f == null:
 		return
-	var data = JSON.parse_string(f.get_as_text())
+	var text := f.get_as_text()
+	f.close()
+	if text.strip_edges().is_empty():
+		return
+	var data = JSON.parse_string(text)
 	if typeof(data) != TYPE_DICTIONARY:
 		return
 	best_height_m = int(data.get("best_height_m", 0))
@@ -48,7 +52,9 @@ func load_game() -> void:
 
 
 func save_game() -> void:
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	# Write to a temp file and rename so a crash mid-write can't wipe the save.
+	var tmp := SAVE_PATH + ".tmp"
+	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
 		push_warning("Could not write save file")
 		return
@@ -61,6 +67,8 @@ func save_game() -> void:
 		"stats": stats,
 		"history": history,
 	}))
+	f.close()
+	DirAccess.rename_absolute(tmp, SAVE_PATH)
 
 
 ## Banks a finished run. Returns true when it is a new best.

@@ -473,6 +473,7 @@ Still open (see also §15):
 | **M2 Hazards** | ✅ | Robins, snakes, spore mushrooms, bees, moss, crumbling bark, hornbill, rival monkey; all four power-ups; 31 chunks with intro heights per §4 |
 | **M3 Art & audio** | ✅ first pass | Spider uses the art agent's 12 animations; FX strips wired (jump dust, land, hit spark, stun stars, boing, spore puff, coin pop, sweat, grip scrape, vine snap, confetti, aim dots). 5 zone palettes with 50 m crossfade, procedural 3-layer parallax, rain + darkness in Storm Crown, stars above the clouds, PointLight2D glow on fungi, spores, hives, pickups and the spider. 29 procedural SFX, a 2-layer music loop (top layer fades in with height), heartbeat, strain loop, haptics. |
 | **M4 Meta** | ✅ | Save data, main menu (Play, Shop below, Settings), shop with Leaf Trail, revive with `StubAdService`, settings (music/SFX/vibration, privacy note, reset progress), pause menu, run history and death causes |
+| **Ads** | ✅ test mode | Poing AdMob plugin v5.1.0 (`addons/admob`), Gradle build. `AdService` runs UMP consent, initializes Mobile Ads and preloads a rewarded ad for the revive; Settings shows "Ad privacy options" when UMP requires it. Uses Google's **test** app ID and rewarded unit ID. Verified on emulator: SDK initializes and a test rewarded ad loads. Desktop builds keep the fake 2 s ad. |
 | **M5 Android** | 🟡 | `export_presets.cfg` builds `build/JungleJump-debug.apk` (58 MB, arm64 + armv7, launcher icons). Verified on an x86_64 emulator that the app launches and runs a game without script errors; the emulator's software GPU can't render Godot shaders, so **visuals still need a real-device check**. No release keystore, store listing or real ads yet. |
 | **M6 Soft launch** | 🟡 tooling | Local run history (last 100 runs: height, cause, time) + median shown on the menu. `tests/bot_sim.tscn` autoplays runs for tuning. |
 
@@ -509,7 +510,7 @@ Changes made from these results (all in `scripts/tuning.gd`):
 ### 15.4 Art requests (updated)
 Already delivered and wired: spider animations, FX strips.
 
-**Delivered 2026-12-05, not wired yet** (generator: `tools/art/gen_extras.py`):
+**Delivered 2026-12-05, not wired yet** (generator: `tools/art/gen_extras.py`; drawn in the velvet style: #07070c outline, top-left light, core-shadow band, moon rim on top edges, fuzzy tufts). Pixelorama projects: `assets/pixel/backdrop.pxo` (layers Far/Mid/Near), `assets/pixel/extras.pxo` (Environment: vine anchor, Sky: moon, Hazards: warning arrow), `assets/pixel/ui/ui.pxo` (Buttons, Panel, Font). The PNGs stay the files the game loads.
 | Request | File(s) | How to use |
 |---|---|---|
 | Vine leaf clump | `assets/pixel/vine_anchor.png` (28×20) | Centred sprite at `(0, -4)` on the vine node; replaces the drawn circles in `vine.gd`. |

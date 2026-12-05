@@ -49,6 +49,8 @@ var _bg_grad: Gradient
 var _modulate: CanvasModulate
 var _rain: CPUParticles2D
 var _stars: CPUParticles2D
+var _moon: Sprite2D
+var pause_on_focus_loss := true  # tools turn this off
 
 
 func _ready() -> void:
@@ -268,6 +270,8 @@ func _apply_zone(h: float, force := false) -> void:
 	_rain.emitting = pal.rain > 0.3
 	_stars.modulate.a = pal.stars
 	_stars.emitting = pal.stars > 0.05
+	_moon.modulate.a = pal.stars
+	_moon.visible = pal.stars > 0.02
 
 
 # ---------------------------------------------------------------- power-ups / boss
@@ -339,6 +343,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and not pause_on_focus_loss:
+		return
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		if phase == Phase.PLAYING and not get_tree().paused:
 			_pause()
@@ -530,3 +536,9 @@ func _build_particles() -> void:
 	_stars.color_ramp = sramp
 	_stars.z_index = -40
 	camera.add_child(_stars)
+	_moon = Art.sprite("moon")
+	_moon.position = Vector2(48, -150)
+	_moon.z_index = -39
+	_moon.visible = false
+	_moon.add_child(Glow.make(Color("d8def2"), 0.5, 2.5))
+	camera.add_child(_moon)

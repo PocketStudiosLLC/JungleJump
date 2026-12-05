@@ -9,6 +9,33 @@ const TEXT := Color("f4f6ff")
 const MUTED := Color("9aa3c7")
 const GOLD := Color("f2c14e")
 const DANGER := Color("ff4d6d")
+const UI_DIR := "res://assets/pixel/ui/"
+const UI_SCALE := 4  # art pixels -> screen pixels for 9-slices
+
+static var _scaled := {}
+
+
+## Art agent's 9-slice scaled up with nearest filtering (StyleBoxTexture can't
+## scale its source), or null if the file is missing.
+static func _slice(file: String, margin: int) -> StyleBoxTexture:
+	if not _scaled.has(file):
+		var path := UI_DIR + file + ".png"
+		if not ResourceLoader.exists(path):
+			_scaled[file] = null
+		else:
+			var img: Image = (load(path) as Texture2D).get_image()
+			if img.is_compressed():
+				img.decompress()
+			img.resize(img.get_width() * UI_SCALE, img.get_height() * UI_SCALE, Image.INTERPOLATE_NEAREST)
+			_scaled[file] = ImageTexture.create_from_image(img)
+	var t: Texture2D = _scaled[file]
+	if t == null:
+		return null
+	var sb := StyleBoxTexture.new()
+	sb.texture = t
+	sb.set_texture_margin_all(margin * UI_SCALE)
+	sb.set_content_margin_all(margin * UI_SCALE)
+	return sb
 
 
 static func label(text: String, size := 40, color := TEXT) -> Label:
@@ -41,10 +68,15 @@ static func button(text: String, size := 44, min_size := Vector2(380, 104)) -> B
 	b.add_theme_color_override("font_color", TEXT)
 	b.add_theme_color_override("font_hover_color", TEXT)
 	b.add_theme_color_override("font_pressed_color", RIM)
-	b.add_theme_stylebox_override("normal", _box(Color("18213a"), RIM))
-	b.add_theme_stylebox_override("hover", _box(Color("223056"), RIM))
-	b.add_theme_stylebox_override("pressed", _box(Color("0e1426"), RIM))
-	b.add_theme_stylebox_override("disabled", _box(Color("15192a"), MUTED))
+	var states := {
+		"normal": ["ui_button", _box(Color("18213a"), RIM)],
+		"hover": ["ui_button_hover", _box(Color("223056"), RIM)],
+		"pressed": ["ui_button_pressed", _box(Color("0e1426"), RIM)],
+		"disabled": ["ui_button_disabled", _box(Color("15192a"), MUTED)],
+	}
+	for st in states:
+		var sb: StyleBox = _slice(states[st][0], 6)
+		b.add_theme_stylebox_override(st, sb if sb else states[st][1])
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	b.focus_mode = Control.FOCUS_NONE
 	return b
@@ -52,7 +84,10 @@ static func button(text: String, size := 44, min_size := Vector2(380, 104)) -> B
 
 static func panel() -> PanelContainer:
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", _box(Color(PANEL, 0.96), RIM, 4, 24))
+	var sb: StyleBox = _slice("ui_panel", 8)
+	if sb:
+		sb.set_content_margin_all(40)
+	p.add_theme_stylebox_override("panel", sb if sb else _box(Color(PANEL, 0.96), RIM, 4, 24))
 	return p
 
 

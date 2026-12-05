@@ -1,7 +1,9 @@
 class_name Backdrop
 extends Node2D
-## Procedural parallax depth (spec §6.2): far trunks, mid trunks + hanging vines,
-## and dark foreground fronds at the screen edges. Colours follow the zone palette.
+## Parallax depth (spec §6.2): far trunks, mid trunks + hanging vines, and dark
+## foreground fronds at the screen edges. Uses the art agent's grey bg_far/mid/near
+## strips (240x640, tile vertically) tinted by the zone palette; falls back to
+## procedural shapes if a strip is missing.
 
 const REPEAT_H := 640.0
 
@@ -45,11 +47,19 @@ class _Layer extends Node2D:
 	var kind := 0
 	var seed_value := 0
 
+	var tex: Texture2D
+
 	func _init(k: int, s: int) -> void:
 		kind = k
 		seed_value = s
+		var path := "res://assets/pixel/%s.png" % ["bg_far", "bg_mid", "bg_near"][k]
+		if ResourceLoader.exists(path):
+			tex = load(path)
 
 	func _draw() -> void:
+		if tex:
+			draw_texture(tex, Vector2.ZERO)
+			return
 		var rng := RandomNumberGenerator.new()
 		rng.seed = seed_value
 		var w := Tuning.WORLD_W

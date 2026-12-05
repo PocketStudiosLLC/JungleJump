@@ -21,10 +21,17 @@ static func open(parent: Node, on_close: Callable = Callable()) -> Control:
 			refresh.call())
 		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		v.add_child(b)
-	var priv := UIKit.label("Jungle Jump stores progress only on this device.\nNo ads, accounts or tracking yet.", 26, UIKit.MUTED)
+	var priv := UIKit.label("Progress is stored only on this device. Optional reward ads are served by Google AdMob.", 26, UIKit.MUTED)
 	priv.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	priv.custom_minimum_size = Vector2(460, 0)
 	v.add_child(priv)
+	if AdService.privacy_options_required():
+		var po := UIKit.button("Ad privacy options", 32, Vector2(380, 80))
+		po.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		po.pressed.connect(func():
+			Audio.sfx("click")
+			AdService.show_privacy_options())
+		v.add_child(po)
 	var reset := UIKit.button("Reset progress", 32, Vector2(380, 80))
 	reset.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	var armed := [false]

@@ -5,3 +5,4 @@ export_credentials.cfg
 /build/
 *.keystore
 *.jks
+/addons/admob/downloads/
