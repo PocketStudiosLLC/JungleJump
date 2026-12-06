@@ -14,6 +14,7 @@ var drop_x := 120.0
 var trigger_y := 0.0
 var speed_mult := 1.0
 var variant := "coconut"
+var tex_override: Texture2D
 var _phase := Phase.WAIT
 var _timer := 0.0
 var _vel := 0.0
@@ -30,7 +31,7 @@ func _init(x: float, trig_y: float, mult: float, which: String) -> void:
 	trigger_y = trig_y
 	speed_mult = mult
 	variant = which
-	local_rect = VARIANTS[variant]
+	local_rect = VARIANTS.get(variant, Rect2(-8, -8, 16, 16))
 	_spin = randf_range(-6.0, 6.0) if variant != "falling_branch" else randf_range(-2.0, 2.0)
 
 
@@ -39,7 +40,16 @@ func _ready() -> void:
 	_warn = Art.sprite("drop_warning")
 	_warn.visible = false
 	add_child(_warn)
-	_obj = Art.sprite(variant)
+	if VARIANTS.has(variant):
+		_obj = Art.sprite(variant)
+	else:
+		# Biome drop (or a boss projectile): hit box from the art size.
+		_obj = Sprite2D.new()
+		_obj.texture = tex_override if tex_override else Biomes.tex(biome, "drop")
+		var sz := _obj.texture.get_size() if _obj.texture else Vector2(16, 16)
+		local_rect = Rect2(-sz * 0.5 + Vector2(2, 2), sz - Vector2(4, 4))
+		if sz.y > sz.x * 1.3:
+			_spin = 0.0  # icicles and shards fall point-down
 	_obj.visible = false
 	add_child(_obj)
 

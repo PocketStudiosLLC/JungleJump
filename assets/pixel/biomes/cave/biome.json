@@ -1,0 +1,68 @@
+{
+ "id": "cave",
+ "name": "Root Cave",
+ "from_m": 1500,
+ "to_m": 2000,
+ "palettes": {
+  "night": {
+   "bg_top": "#020204",
+   "bg_bot": "#0c0a12",
+   "tint": "#b0a8c8",
+   "far": "#100c18",
+   "mid": "#18121f",
+   "near": "#020203",
+   "dark": 0.7,
+   "rain": 0.0,
+   "stars": 0.0,
+   "rim": "#8ff4ff"
+  },
+  "day": {
+   "bg_top": "#3a3428",
+   "bg_bot": "#141210",
+   "tint": "#d8ccb0",
+   "far": "#2a241c",
+   "mid": "#383024",
+   "near": "#0a0806",
+   "dark": 0.35,
+   "rain": 0.0,
+   "stars": 0.0,
+   "rim": "#ffe9a8"
+  }
+ },
+ "roles": {
+  "wall": "wall.png",
+  "wall_transition": "wall_transition.png",
+  "crumble": "crumble.png",
+  "bg_far": "bg_far.png",
+  "bg_mid": "bg_mid.png",
+  "bg_near": "bg_near.png",
+  "bounce": "bounce.png",
+  "fling": "fling.png",
+  "swing_tile": "swing_tile.png",
+  "swing_anchor": "swing_anchor.png",
+  "wall_spike": "wall_spike.png",
+  "slick": "slick.png",
+  "drop": "drop.png",
+  "lurker_pocket": "lurker_pocket.png",
+  "lurker_lunge": "lurker_lunge.png",
+  "patrol": "patrol.png",
+  "diver": "diver.png",
+  "taxi": "taxi.png",
+  "boss": "boss.png",
+  "fx_ambient": "fx_ambient.png",
+  "gateway": "gateway.png"
+ },
+ "anims": {
+  "lurker_lunge": "lurker_lunge_anim.json",
+  "patrol": "patrol_anim.json",
+  "diver": "diver_anim.json",
+  "taxi": "taxi_anim.json",
+  "boss": "boss_anim.json",
+  "fx_ambient": "fx_ambient_anim.json"
+ },
+ "notes": {
+  "swing_tile": "Glowworm thread: the beads glow; a PointLight2D along the thread lights the dark cave.",
+  "boss": "Giant Bat: 'idle' flaps while swooping in figure-eights; 'windup' = screech (mouth open, eyes white), then it releases patrol bats; 'attack' = dive.",
+  "walls": "Dark cave: the palette 'dark' value drives the darkness overlay; the firefly lantern matters here."
+ }
+}

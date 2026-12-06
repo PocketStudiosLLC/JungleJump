@@ -52,11 +52,19 @@ static func sprite(sprite_name: String, centered := true) -> Sprite2D:
 ## ({frame_size, animations: [{name, count, fps, loop, strip}]}).
 ## Falls back to a single still frame per name if the JSON is missing.
 static func sprite_frames(json_name: String, fallback: Texture2D = null) -> SpriteFrames:
-	if _frames.has(json_name):
-		return _frames[json_name]
+	var sf := sprite_frames_at(ANIM_DIR + json_name)
+	if fallback and not sf.has_animation("idle"):
+		sf.add_animation("idle")
+		sf.add_frame("idle", fallback)
+	return sf
+
+
+## Same, for an anim JSON anywhere (strip paths are relative to the JSON's folder).
+static func sprite_frames_at(path: String) -> SpriteFrames:
+	if _frames.has(path):
+		return _frames[path]
 	var sf := SpriteFrames.new()
 	sf.remove_animation("default")
-	var path := ANIM_DIR + json_name
 	var data = null
 	if FileAccess.file_exists(path):
 		data = JSON.parse_string(FileAccess.get_file_as_string(path))
@@ -64,7 +72,7 @@ static func sprite_frames(json_name: String, fallback: Texture2D = null) -> Spri
 		var fw: int = int(data.frame_size[0])
 		var fh: int = int(data.frame_size[1])
 		for a in data.animations:
-			var strip := load_path(ANIM_DIR + String(a.strip))
+			var strip := load_path(path.get_base_dir() + "/" + String(a.strip))
 			sf.add_animation(a.name)
 			sf.set_animation_loop(a.name, bool(a.loop))
 			sf.set_animation_speed(a.name, float(a.fps))
@@ -75,11 +83,37 @@ static func sprite_frames(json_name: String, fallback: Texture2D = null) -> Spri
 				sf.add_frame(a.name, at)
 	else:
 		push_warning("Missing anim json: %s" % path)
-	if fallback and not sf.has_animation("idle"):
-		sf.add_animation("idle")
-		sf.add_frame("idle", fallback)
-	_frames[json_name] = sf
+	_frames[path] = sf
 	return sf
+
+
+## One still texture as SpriteFrames with an "idle" animation.
+static func still_frames(key: String, t: Texture2D) -> SpriteFrames:
+	if _frames.has(key):
+		return _frames[key]
+	var sf := SpriteFrames.new()
+	sf.rename_animation("default", "idle")
+	if t:
+		sf.add_frame("idle", t)
+	_frames[key] = sf
+	return sf
+
+
+## Copies an AtlasTexture region into its own texture (needed for region/repeat sprites).
+static func flatten(t: Texture2D) -> Texture2D:
+	if not (t is AtlasTexture):
+		return t
+	var key := "flat:%s:%s" % [(t as AtlasTexture).atlas.resource_path, (t as AtlasTexture).region]
+	if _cache.has(key):
+		return _cache[key]
+	var img := (t as AtlasTexture).atlas.get_image()
+	var out: Texture2D = t
+	if img:
+		if img.is_compressed():
+			img.decompress()
+		out = ImageTexture.create_from_image(img.get_region(Rect2i((t as AtlasTexture).region)))
+	_cache[key] = out
+	return out
 
 
 static func spider_frames() -> SpriteFrames:

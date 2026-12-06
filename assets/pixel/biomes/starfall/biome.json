@@ -1,0 +1,63 @@
+{
+ "id": "starfall",
+ "name": "Starfall Garden",
+ "from_m": 4500,
+ "to_m": 5000,
+ "palettes": {
+  "night": {
+   "bg_top": "#010108",
+   "bg_bot": "#140a30",
+   "tint": "#e8e0ff",
+   "far": "#1c1040",
+   "mid": "#2a1a58",
+   "near": "#06041a",
+   "dark": 0.0,
+   "rain": 0.0,
+   "stars": 1.0,
+   "rim": "#8ff4ff"
+  },
+  "day": {
+   "bg_top": "#f0a8c8",
+   "bg_bot": "#ffe0c0",
+   "tint": "#fff8f0",
+   "far": "#c898c8",
+   "mid": "#a07ab0",
+   "near": "#2a1a3a",
+   "dark": 0.0,
+   "rain": 0.0,
+   "stars": 0.3,
+   "rim": "#ffe9a8"
+  }
+ },
+ "roles": {
+  "wall": "wall.png",
+  "wall_transition": "wall_transition.png",
+  "crumble": "crumble.png",
+  "bg_far": "bg_far.png",
+  "bg_mid": "bg_mid.png",
+  "bg_near": "bg_near.png",
+  "bounce": "bounce.png",
+  "fling": "fling.png",
+  "swing_tile": "swing_tile.png",
+  "swing_anchor": "swing_anchor.png",
+  "wall_spike": "wall_spike.png",
+  "drop": "drop.png",
+  "diver": "diver.png",
+  "swarm_unit": "swarm_unit.png",
+  "swarm_home": "swarm_home.png",
+  "boss": "boss.png",
+  "taxi": "taxi.png",
+  "fx_ambient": "fx_ambient.png",
+  "gateway": "gateway.png"
+ },
+ "anims": {
+  "diver": "diver_anim.json",
+  "swarm_unit": "swarm_unit_anim.json",
+  "boss": "boss_anim.json",
+  "taxi": "taxi_anim.json",
+  "fx_ambient": "fx_ambient_anim.json"
+ },
+ "notes": {
+  "boss": "Moon Moth: wing beats shed falling stars (drop.png meteors) and push gusts sideways."
+ }
+}

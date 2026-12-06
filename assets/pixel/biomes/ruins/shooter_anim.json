@@ -1,0 +1,24 @@
+{
+ "frame_size": [
+  18,
+  26
+ ],
+ "animations": [
+  {
+   "name": "idle",
+   "first": 0,
+   "count": 1,
+   "fps": 1,
+   "loop": true,
+   "strip": "shooter_idle.png"
+  },
+  {
+   "name": "warn",
+   "first": 1,
+   "count": 1,
+   "fps": 1,
+   "loop": false,
+   "strip": "shooter_warn.png"
+  }
+ ]
+}

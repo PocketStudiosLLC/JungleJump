@@ -88,7 +88,7 @@ func _teleport(game: Node, h: float) -> void:
 	var y: float = game.start_y - h * Tuning.PX_PER_M
 	game.max_height_m = h
 	game.next_milestone_m = Tuning.next_milestone(int(h))
-	game.next_monkey_m = h + 5000.0
+	game.next_boss_seg = 999
 	game.cam_y = y - game.view_size().y * 0.1
 	game.generator.next_bottom = y + game.view_size().y * 0.6
 	game.generator.ensure_ahead(game.cam_top())

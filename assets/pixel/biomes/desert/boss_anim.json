@@ -1,0 +1,32 @@
+{
+ "frame_size": [
+  80,
+  30
+ ],
+ "animations": [
+  {
+   "name": "idle",
+   "first": 0,
+   "count": 1,
+   "fps": 1,
+   "loop": true,
+   "strip": "boss_idle.png"
+  },
+  {
+   "name": "windup",
+   "first": 1,
+   "count": 1,
+   "fps": 1,
+   "loop": false,
+   "strip": "boss_windup.png"
+  },
+  {
+   "name": "attack",
+   "first": 2,
+   "count": 3,
+   "fps": 10,
+   "loop": false,
+   "strip": "boss_attack.png"
+  }
+ ]
+}

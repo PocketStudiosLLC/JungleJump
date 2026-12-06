@@ -1,0 +1,16 @@
+{
+ "frame_size": [
+  8,
+  8
+ ],
+ "animations": [
+  {
+   "name": "idle",
+   "first": 0,
+   "count": 3,
+   "fps": 3,
+   "loop": true,
+   "strip": "fx_ambient_idle.png"
+  }
+ ]
+}

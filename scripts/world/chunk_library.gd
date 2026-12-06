@@ -4,8 +4,12 @@ extends RefCounted
 ## the chunk height (0 = bottom, 1 = top). Wall entries use "s": -1 left, 1 right.
 ## Free entries use "x" as a fraction of the gap between trunks.
 ##   t: spikes | moss | fungus | branch | vine(len) | drop | robin(mode h/v) | snake |
-##      spore | hive | crumble | hornbill | power(chance, p)
-## Chunk tags: min_m, max_m (-1 = no cap), type (normal|breather|start), weight.
+##      spore | hive | crumble | hornbill | power(chance, p) | special
+## Each type is a biome role (LevelGenerator.TYPE_ROLE); the biome picks the art and
+## class. "special" becomes one of the biome's NEW mechanics (Biomes.SPECIALS) and
+## gives both "s" (wall specials) and "x" (free specials).
+## Chunk tags: min_m, max_m (-1 = no cap), type (normal|breather|start), weight,
+## needs ("special": only in biomes that have a NEW mechanic).
 ## Intro heights follow spec §4.2/§4.3: drops 100, robins 200, moss 300, snakes 400,
 ## spores 600, crumble 750, bees 800, hornbill 1500.
 
@@ -145,6 +149,24 @@ const CHUNKS := [
 		{"t": "drop", "x": 0.8, "y": 0.7},
 		{"t": "moss", "s": -1, "y": 0.5},
 		{"t": "robin", "mode": "v", "x": 0.6, "y": 0.85},
+	]},
+
+	# ---------------------------------------------------------------- biome NEW mechanics (spec §16.4)
+	{"id": "special_solo", "type": "normal", "min_m": 0, "max_m": -1, "weight": 3, "needs": "special", "entries": [
+		{"t": "special", "s": -1, "x": 0.5, "y": 0.4},
+		{"t": "fungus", "s": 1, "y": 0.15},
+		{"t": "branch", "s": 1, "y": 0.7},
+	]},
+	{"id": "special_spikes", "type": "normal", "min_m": 0, "max_m": -1, "weight": 2, "needs": "special", "entries": [
+		{"t": "spikes", "s": -1, "y": 0.22},
+		{"t": "special", "s": 1, "x": 0.4, "y": 0.55},
+		{"t": "vine", "x": 0.5, "y": 0.95, "len": 64},
+	]},
+	{"id": "special_pair", "type": "normal", "min_m": 300, "max_m": -1, "weight": 2, "needs": "special", "entries": [
+		{"t": "special", "s": -1, "x": 0.35, "y": 0.25},
+		{"t": "fungus", "s": 1, "y": 0.45},
+		{"t": "special", "s": 1, "x": 0.65, "y": 0.75},
+		{"t": "power", "x": 0.5, "y": 0.9},
 	]},
 
 	# ---------------------------------------------------------------- upper canopy and up (1500+)

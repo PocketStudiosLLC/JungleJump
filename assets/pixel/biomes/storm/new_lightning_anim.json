@@ -1,0 +1,16 @@
+{
+ "frame_size": [
+  24,
+  128
+ ],
+ "animations": [
+  {
+   "name": "strike",
+   "first": 0,
+   "count": 3,
+   "fps": 16,
+   "loop": false,
+   "strip": "new_lightning_strike.png"
+  }
+ ]
+}

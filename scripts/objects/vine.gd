@@ -20,13 +20,20 @@ func _init(vine_length: float, sway: float) -> void:
 
 
 func _ready() -> void:
-	_line = Art.sprite("vine_tile", false)
+	if biome == "ruins":
+		omega = 1.3  # heavy chain swings slower
+	elif biome == "storm":
+		amp += 0.1  # storm vines sway a lot
+	_line = Sprite2D.new()
+	_line.centered = false
+	_line.texture = Biomes.tex(biome, "swing_tile")
 	_line.region_enabled = true
 	_line.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	_line.region_rect = Rect2(0, 0, 16, length)
 	_line.position = Vector2(-8, 0)
 	add_child(_line)
-	var anchor := Art.sprite("vine_anchor")
+	var anchor := Sprite2D.new()
+	anchor.texture = Biomes.tex(biome, "swing_anchor")
 	anchor.position = Vector2(0, -4)  # art: vine attaches 4 px below the sprite centre
 	anchor.z_index = 1
 	add_child(anchor)

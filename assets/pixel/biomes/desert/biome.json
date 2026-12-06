@@ -1,0 +1,66 @@
+{
+ "id": "desert",
+ "name": "Desert Dunes",
+ "from_m": 2500,
+ "to_m": 3000,
+ "palettes": {
+  "day": {
+   "bg_top": "#f8b060",
+   "bg_bot": "#f8e0a0",
+   "tint": "#fff0d8",
+   "far": "#e09060",
+   "mid": "#c07040",
+   "near": "#3a1c0c",
+   "dark": 0.0,
+   "rain": 0.0,
+   "stars": 0.0,
+   "rim": "#ffe9a8"
+  },
+  "night": {
+   "bg_top": "#060818",
+   "bg_bot": "#1c2048",
+   "tint": "#c8c8f0",
+   "far": "#2a2a58",
+   "mid": "#383870",
+   "near": "#08081a",
+   "dark": 0.0,
+   "rain": 0.0,
+   "stars": 0.6,
+   "rim": "#8ff4ff"
+  }
+ },
+ "roles": {
+  "wall": "wall.png",
+  "wall_transition": "wall_transition.png",
+  "crumble": "crumble.png",
+  "bg_far": "bg_far.png",
+  "bg_mid": "bg_mid.png",
+  "bg_near": "bg_near.png",
+  "bounce": "bounce.png",
+  "fling": "fling.png",
+  "swing_tile": "swing_tile.png",
+  "swing_anchor": "swing_anchor.png",
+  "new_dust_devil": "new_dust_devil.png",
+  "wall_spike": "wall_spike.png",
+  "slick": "slick.png",
+  "drop": "drop.png",
+  "lurker_pocket": "lurker_pocket.png",
+  "lurker_lunge": "lurker_lunge.png",
+  "diver": "diver.png",
+  "boss": "boss.png",
+  "fx_ambient": "fx_ambient.png",
+  "gateway": "gateway.png"
+ },
+ "anims": {
+  "new_dust_devil": "new_dust_devil_anim.json",
+  "lurker_lunge": "lurker_lunge_anim.json",
+  "diver": "diver_anim.json",
+  "boss": "boss_anim.json",
+  "fx_ambient": "fx_ambient_anim.json"
+ },
+ "notes": {
+  "new_dust_devil": "NEW helper: a vertical wind column; inside it the spider is lifted up. Stretch vertically as needed.",
+  "boss": "Sand Worm: lives in a wall hole. 'windup' = cracks + rumble (~0.8 s); 'attack' = bursts across the gap (frame 1 = head only, frames 2-3 full body). Mirror for the right wall.",
+  "sandstorm": "Sandstorm waves: spawn many fx_ambient streaks moving sideways + a sand-coloured haze; wind pushes mid-air jumps."
+ }
+}

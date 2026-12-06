@@ -1,0 +1,66 @@
+{
+ "id": "mushroom",
+ "name": "Mushroom Forest",
+ "from_m": 500,
+ "to_m": 1000,
+ "palettes": {
+  "night": {
+   "bg_top": "#0a0618",
+   "bg_bot": "#24123a",
+   "tint": "#d8c8f4",
+   "far": "#2a1848",
+   "mid": "#3a2060",
+   "near": "#0c0614",
+   "dark": 0.0,
+   "rain": 0.0,
+   "stars": 0.2,
+   "rim": "#8ff4ff"
+  },
+  "day": {
+   "bg_top": "#f6d7b0",
+   "bg_bot": "#e8a6a0",
+   "tint": "#fff2e6",
+   "far": "#d89a8c",
+   "mid": "#b86e78",
+   "near": "#3a1c28",
+   "dark": 0.0,
+   "rain": 0.0,
+   "stars": 0.0,
+   "rim": "#ffe9a8"
+  }
+ },
+ "roles": {
+  "wall": "wall.png",
+  "wall_transition": "wall_transition.png",
+  "crumble": "crumble.png",
+  "bg_far": "bg_far.png",
+  "bg_mid": "bg_mid.png",
+  "bg_near": "bg_near.png",
+  "bounce": "bounce.png",
+  "fling": "fling.png",
+  "swing_tile": "swing_tile.png",
+  "swing_anchor": "swing_anchor.png",
+  "new_puffball": "new_puffball.png",
+  "slick": "slick.png",
+  "wall_spike": "wall_spike.png",
+  "drop": "drop.png",
+  "patrol": "patrol.png",
+  "taxi": "taxi.png",
+  "boss": "boss.png",
+  "boss_tongue_tile": "boss_tongue_tile.png",
+  "fx_ambient": "fx_ambient.png",
+  "gateway": "gateway.png"
+ },
+ "anims": {
+  "new_puffball": "new_puffball_anim.json",
+  "patrol": "patrol_anim.json",
+  "taxi": "taxi_anim.json",
+  "boss": "boss_anim.json",
+  "fx_ambient": "fx_ambient_anim.json"
+ },
+ "notes": {
+  "new_puffball": "Puffball (bounce variant): landing on it plays 'puff' and launches the spider straight up, no aim.",
+  "boss": "Puffball Toad: sits at the top of the screen. 'windup' = throat puff before spitting spores (reuse the spore shot); 'attack' = tongue lash, extend boss_tongue_tile (tiles in y) down one lane.",
+  "walls": "Giant mushroom stalks; ring scar every 96 px; cyan freckles glow (good PointLight2D spots)."
+ }
+}

@@ -525,3 +525,399 @@ Already delivered and wired: spider animations, FX strips.
 
 **Still open:**
 - Optional: snake/monkey/bee/robin animation frames (all single-frame now)
+- **Biomes (§16):** art and code are both in. See §16.12.
+
+---
+
+## 16. Biomes plan (DRAFT, 2026-12-05): 10 biomes, one every 500 m
+
+> Status (2026-12-05): **plan done; art for all 9 new biomes delivered** (§16.11). Game code not started; that's the game agent's job (§16.8). Replaces the 5 palette zones of §6.2.
+
+### 16.1 Decisions so far
+- **The current jungle is biome 1.** Nine new biomes follow it: 10 in total, up to 5,000 m.
+- **Each biome lasts 500 m.** That is shorter than the 1,000 m first proposed, because a good player's median run is ~1,500 m and a casual player's ~700 m (§15.1). At 500 m, a good run sees 3–4 biomes.
+- **Day or night is rolled once per run** (50/50; a later shop item could pin it). Every biome needs a **day palette and a night palette**.
+- **After 5,000 m, the 10 biomes repeat in a shuffled order** (seeded per run, never the same biome twice in a row). Each lap makes hazards faster (+10%) and helpers rarer (−10%), on top of the normal height scaling.
+- The old zone looks are reused where they fit:
+  - Mist Canopy and Spirit Canopy become the jungle's night palette variety.
+  - Storm Crown's rain and lightning move to the Storm Cliffs biome.
+  - Above the Clouds becomes the Sky Ruins biome.
+
+### 16.2 Style rules every biome must keep (from the Pixelorama assets)
+- **Same art style, own colours.** This follows §6.2.1 and the base assets:
+  - hard pixels, no anti-aliasing
+  - a per-material 5-tone ramp (dark, shadow, mid, light, rim)
+  - light from the top-left
+  - a core-shadow band on the lower 40% of each part
+  - a rim highlight on top edges, a `#07070c` outline, and dark seams where parts overlap
+  - fuzzy lobed edges on soft things (fur, moss, leaves, clouds)
+- **Sizes match the current sprites:**
+  - wall tile 48×96
+  - wall hazards about 18×48
+  - bounce shelf about 40×26
+  - fling ledge about 64×22
+  - creatures 32–48 px
+  - pickups about 24 px
+  - backdrop layers 240×640, tinted grey (like `bg_far/mid/near`)
+- **Day vs night:**
+  - Sprites are shared between day and night.
+  - The **backdrop palette, sky and rim colour** change: night keeps the moon-cyan rim (`#8ff4ff`), day uses a warm sun rim (`#ffe9a8`) and brighter skies.
+  - Any sprite whose cyan rim clashes in daylight gets a `_day` copy, re-rendered by the generator with the warm rim. This is cheap, because all sprites come from scripts.
+- **The spider never changes.** It is the one constant across every biome.
+
+**Smoothing pass (2026-12-05), now part of the shared renderer (`tools/art/pixel_kit.py`) and applied to all art:**
+- **Edges:** shapes are filled by coverage (a pixel joins a shape when at least 3 of 5 sample points fall inside), so edges come out even.
+- **Silhouette cleanup:** one-pixel spurs and specks are removed, and one-pixel notches are filled. Thin lines like vines and strings survive.
+- **Two-step shading:** a soft highlight row sits under each lit top edge (`Mat.hl`), and an in-between tone starts each core-shadow band (`Mat.sh`).
+- **Creatures:** segmented bodies (snakes, centipedes, worms, serpents) are one smooth shape with ring marks. Insect wings are velvet glass: a tinted, translucent fill with a rim-lit edge and veins. Bee and hornet stripes keep the body shading underneath.
+- **The 28 original base sprites** have no generator, so they got the same cleanup and soft shading from the images themselves (`tools/art/refine_png.py --soft`). Their atlases and `base_assets.pxo` were rebuilt from the results.
+- **Updated Pixelorama projects** (each checked byte for byte against its PNGs): `spider_anim`, `fx_anim`, `backdrop`, `extras`, `ui`, `base_assets` and all nine biome projects.
+
+### 16.3 One code system: object "roles", reskinned per biome
+Most new objects are **reskins of a behaviour that already exists**, so the chunk library (§7) keeps working: a chunk asks for a *role*, and the current biome decides which sprite and stats fill it. Only objects marked **NEW** below need new code.
+
+| Role | Current jungle object | Behaviour (existing class) |
+|---|---|---|
+| `swing` | Vine | hang + swing + aimed launch (`vine.gd`) |
+| `bounce` | Wall fungus | automatic bounce (`fungus.gd`) |
+| `fling` | Branch | hang + aimed fling (`branch.gd`) |
+| `wall_spike` | Thorns | static hit (`wall_patch.gd`) |
+| `slick` | Slippery moss | fast slide (`wall_patch.gd`) |
+| `crumble` | Crumbling bark | breaks 0.5 s after landing (`crumble_bark.gd`) |
+| `drop` | Coconut / rock / branch | telegraphed fall (`drop_hazard.gd`) |
+| `patrol` | Robin | flies a fixed pattern (`robin.gd`) |
+| `lurker` | Snake in pocket | lunges from a wall hole (`snake.gd`) |
+| `shooter` | Spore mushroom | fires on a timer (`spore_shroom.gd`) |
+| `swarm` | Bee hive | releases chasers (`bee_hive.gd`, `bee.gd`) |
+| `diver` | Hornbill | edge warning, then a diagonal dive (`hornbill.gd`) |
+| `boss` | Rival Monkey | ~20 s encounter at the top of the screen (`rival_monkey.gd`) |
+
+Each biome defines: its role → sprite table, wall tile, backdrop layers, day + night palettes, ambient particles, and an **intro order** (which roles appear first inside that biome).
+
+### 16.4 The 10 biomes (proposed order)
+
+The order follows a loose story: up the jungle → into a giant mushroom grove → through ruins built into a cliff → down into the cliff's caves → crystal heart → out onto a desert mesa → into a giant cliff-side beehive → storm cliffs → sky ruins → the stars.
+
+**1. Jungle Canopy (0–500 m)**: exists today
+- Walls: bark trunks. Night: moonlit teal/violet; day: dappled green and gold.
+- Helpers: vines, wall fungi, branches, all four power-ups.
+- Hazards: thorns, coconuts/rocks, robins, moss, snakes, spore mushrooms, bees.
+- The intro heights in §4.2 get squeezed to fit 500 m: thorns 0, drops 50, moss 100, robins 150, snakes 220, spores 300, bees 380.
+- Crumbling bark and the hornbill move to later biomes as reskins.
+- Boss: **Rival Monkey** at 450 m, the jungle's finale.
+
+**2. Mushroom Forest (500–1,000 m)**
+- Walls: giant mushroom stalks with gill ridges and mycelium threads.
+- Night: bioluminescent violet/cyan glow. Day: soft peach and cream caps in hazy sunbeams.
+
+| | Object | Role | Notes |
+|---|---|---|---|
+| Help | Glow-cap shelf | bounce | Bigger bounce than fungus |
+| Help | Mycelium strand | swing | Glowing hanging thread |
+| Help | **Puffball** | NEW, bounce variant | Lands → puff launches you straight up, no aim |
+| Harm | Spore mushroom | shooter | Already exists; at home here |
+| Harm | Slime mold | slick | Glistening yellow ooze |
+| Harm | Rhino beetle | patrol | Heavy, slow flier |
+| Harm | Falling cap chunks | drop | |
+| Ambient | Floating spores, moths around glow caps | | |
+
+**3. Ancient Ruins (1,000–1,500 m)**
+- Walls: carved stone pillars wrapped in roots, with glyph panels.
+- Night: blue stone and gold glyphs glowing. Day: sun-bleached sandstone and teal moss.
+
+| | Object | Role | Notes |
+|---|---|---|---|
+| Help | Hanging chain | swing | Swings slower than a vine (heavier) |
+| Help | Stone flagpole / beam | fling | |
+| Help | Glyph pad | bounce | Glows when used |
+| Harm | **Dart trap** | NEW, shooter variant | Wall slot fires horizontal darts across the gap; the slot glows first |
+| Harm | Crumbling bricks | crumble | |
+| Harm | Temple cobra | lurker | Snake reskin |
+| Harm | Falling stones | drop | |
+| Ambient | Dust motes, torn banners | | |
+| Boss | Stone guardian? | boss | See Q4 |
+
+**4. Root Cave (1,500–2,000 m)**
+- Walls: dark rock with hanging roots. **Darkness** like Storm Crown: the firefly lantern matters here.
+- Night: near-black, spider glow only. Day: shafts of light from cracks above.
+
+| | Object | Role | Notes |
+|---|---|---|---|
+| Help | Glowworm thread | swing | Glowworms really hang silk threads; it also lights the area |
+| Help | Root hook | fling | |
+| Help | Cave fungus | bounce | |
+| Harm | Bats | patrol + diver | Cruise, then swoop |
+| Harm | Stalactites | drop | Crack and shake first |
+| Harm | Cave centipede | lurker | |
+| Harm | Wet rock | slick | Dripping water |
+| Ambient | Water drips, glowing eyes in the dark | | |
+
+**5. Crystal Cave (2,000–2,500 m)**
+- Walls: geode faces with amethyst, teal and rose quartz clusters.
+- Night: deep violet with glowing crystals. Day: prismatic light, rainbow glints.
+
+| | Object | Role | Notes |
+|---|---|---|---|
+| Help | Crystal spring | bounce | Chime sound; very bouncy |
+| Help | Crystal prong | fling | |
+| Help | **Prism** | NEW, pickup | Grab = coins nearby glow and drift toward you for 5 s |
+| Harm | **Growing crystals** | NEW, wall_spike variant | Spikes grow out and retract on a timer |
+| Harm | **Light beam** | NEW | Laser-like beam crosses the gap between two crystals after a shimmer |
+| Harm | Falling shards | drop | |
+| Harm | Crystal mites | swarm | Chase like bees |
+
+**6. Desert Dunes & Sandstorm (2,500–3,000 m)**
+- Walls: sandstone canyon cliffs, layered stripes, cactus clumps.
+- Day: blazing orange sky, heat shimmer. Night: cold indigo dunes, huge moon.
+- **Sandstorm waves**: every ~40 s, a storm rolls through for ~8 s.
+  - Sideways wind pushes mid-air jumps (the backlog "Wind Gusts").
+  - Sand haze reduces visibility.
+
+| | Object | Role | Notes |
+|---|---|---|---|
+| Help | Old miner's rope | swing | |
+| Help | Sandstone ledge | fling | |
+| Help | **Dust devil** | NEW | Vertical wind column that lifts you up |
+| Harm | Cactus spines | wall_spike | |
+| Harm | Scorpion | lurker | From a crack in the wall |
+| Harm | Vulture | diver | |
+| Harm | Sand slide | slick | |
+| Harm | Tumbling boulders | drop | |
+
+**7. Hive Hollow (3,000–3,500 m)**
+- Walls: the inside of a giant wild beehive: wax honeycomb walls, capped cells and honey seams.
+- Night: amber cells glowing from inside, deep brown shadows. Day: sun through the wax, bright gold.
+- The jungle's bee hives are a preview of this biome.
+
+| | Object | Role | Notes |
+|---|---|---|---|
+| Help | Wax ledge | fling | Bends like a branch |
+| Help | Pollen puff flower | bounce | |
+| Help | Silk-wrapped comb strand | swing | |
+| Harm | **Honey drip** | NEW, slick variant | Sticky, not slippery: your next jump is shorter (the backlog "Sticky Sap") |
+| Harm | Guard bees | swarm | Bigger swarms than the jungle's |
+| Harm | Wax cells | crumble | Break open; a bee may pop out |
+| Harm | Falling honey blobs | drop | |
+| Harm | Hornet | diver | |
+| Ambient | Floating pollen, a slow humming wall pulse | | |
+
+**8. Storm Cliffs (3,500–4,000 m)**
+- Walls: wet black basalt. Uses Storm Crown's rain and darkness.
+- Night: lightning flashes light everything. Day: grey-green storm light.
+
+| | Object | Role | Notes |
+|---|---|---|---|
+| Help | Storm vine | swing | Sways a lot |
+| Help | Basalt column | fling | |
+| Help | Rain-cup flower | bounce | |
+| Harm | **Lightning strike** | NEW | Telegraphed column (a spark crawls down), then a strike |
+| Harm | All walls slick | slick | Slick in rain bursts |
+| Harm | Storm petrels | patrol | Fast |
+| Harm | Falling rocks | drop | |
+
+**9. Sky Ruins (4,000–4,500 m)**
+- Walls: floating stone towers above the clouds; the old Above the Clouds look.
+- Night: star field and huge moon. Day: bright blue with fluffy clouds.
+
+| | Object | Role | Notes |
+|---|---|---|---|
+| Help | Cloud puff | bounce | Fuzzy, velvet clouds |
+| Help | Kite string | swing | |
+| Help | **Wind current** | NEW, from the desert | Updrafts and sideways lanes |
+| Harm | Eagle | diver | Bigger, faster hornbill reskin |
+| Harm | Crumbling tower bricks | crumble | |
+| Harm | Wind gusts | | Sideways |
+| Harm | Falling debris | drop | |
+
+**10. Starfall Garden (4,500–5,000 m)**
+- Walls: a giant glowing beanstalk with silver leaves, rising into space. This is the finale.
+- Night: deep space and nebula. Day: a pale dawn sky with the stars fading.
+
+| | Object | Role | Notes |
+|---|---|---|---|
+| Help | Comet ring | bounce | |
+| Help | Constellation thread | swing | Silk lines between stars, fitting for a spider |
+| Help | Silver leaf | fling | |
+| Harm | Meteor shower | drop | Several at once |
+| Harm | Shooting star | diver | |
+| Harm | Void wisps | swarm | Chasers |
+| Harm | Star thorns | wall_spike | |
+
+### 16.4.1 Taxis (decided: only some biomes, each with its own character)
+The Toucan Taxi mechanic stays the same: it carries you ~75 m and makes you invulnerable on the way. Five biomes get a taxi with their own character; in the other five, the taxi power-up doesn't spawn, and its spawn weight goes to the other power-ups.
+
+| Biome | Taxi character |
+|---|---|
+| Jungle Canopy | Toucan (exists) |
+| Mushroom Forest | **Luna moth**, glowing pale-green wings |
+| Root Cave | **Fruit bat**, carries you hanging from its feet |
+| Hive Hollow | **Hummingbird** |
+| Starfall Garden | **Comet**, you ride its tail |
+
+### 16.5 Smooth transitions between biomes (the last ~60 m of each biome)
+1. **Palette crossfade over 60 m**, up from 50 m. Both the day and night tables blend the same way as `Zones.blend_at` does today.
+2. **Hand-drawn transition wall tile per pair.** Each pair gets a 48×96 tile where one material grows into the next, placed across the seam:
+   - bark → mushroom stalk
+   - stalk → carved stone
+   - stone → cave rock
+   - rock → geode
+   - geode → sandstone
+   - sandstone → wax honeycomb
+   - wax → basalt
+   - basalt → floating stone
+   - stone → beanstalk
+3. **Objects mix in the blend band.** In the last 60 m, chunks pull 30% of their objects from the next biome's table. In the first 60 m of the new biome, 30% come from the old biome's table.
+4. **Ambient particles crossfade:** for example, jungle fireflies fade out as mushroom spores fade in.
+5. **A gateway set piece at the seam** (one decorative sprite, no gameplay):
+   - a mushroom ring
+   - a ruined archway
+   - a cave mouth
+   - a crystal vein
+   - a canyon exit
+   - a honeycomb edge
+   - a storm-cloud bank
+   - a cloud layer
+   - the beanstalk tip
+
+   The milestone banner shows the new biome's name.
+
+### 16.6 Difficulty with 500 m biomes
+- Overall difficulty still rises with **total height**, as in §5. Each biome only changes which objects fill the roles, not how hard the run is.
+- Each biome runs a **mini intro**:
+  - its first 100 m only uses roles players already know, in the new skin, plus at most one NEW mechanic;
+  - its other NEW mechanic appears after 150 m;
+  - every biome keeps a breather chunk every 150–250 m.
+- **Bosses (decided: one per biome).** Each boss appears at about 400–450 m into its biome, before the transition band, and lasts about 20 s, as the Rival Monkey does today. After 5,000 m, the shuffled biomes bring their bosses back, faster each lap. Proposed bosses:
+
+| Biome | Boss | Attack (reuses) |
+|---|---|---|
+| Jungle Canopy | Rival Monkey (exists) | Throws coconuts at your X (drop) |
+| Mushroom Forest | **Puffball Toad** | Sits atop the screen. Spits spore balls (shooter) and lashes its tongue across one lane after a throat-puff |
+| Ancient Ruins | **Stone Guardian** | A carved head; its eyes glow, then it drops stone blocks at your X (drop) |
+| Root Cave | **Giant Fruit-eating Bat** | Swoops in figure-eights (diver); screeches to release small bats (patrol) |
+| Crystal Cave | **Crystal Golem Beetle** | Fires light beams from the crystals on its back (light beam) |
+| Desert Dunes | **Sand Worm** | Rumbles, then bursts out of one wall across the gap (lurker, scaled up) |
+| Hive Hollow | **Hornet Queen** | Drops honey blobs (drop) and sends guard swarms (swarm) |
+| Storm Cliffs | **Thunderbird** | Calls lightning at your X (lightning strike) |
+| Sky Ruins | **Cloud Serpent** | Weaves through the clouds in a sine path (patrol); its tail sweeps one lane |
+| Starfall Garden | **Moon Moth** | Wing beats shed falling stars (drop) and push gusts (wind) |
+
+### 16.7 Art workload estimate (Pixelorama agent)
+Per biome (plus 1 boss with 3–4 animations, and a taxi character in 4 of them):
+- 1 wall tile + 1 transition tile, 3 backdrop layers, 2 palettes (day/night)
+- 3 helpers + 4–5 hazards (the creatures with 2–4 frame animations)
+- 1 gateway set piece, 1–2 ambient FX
+
+That is about **12–16 sprites per biome** and **~130 sprites for 9 biomes**. All of it uses the generator scripts in `tools/art/` and goes into one `.pxo` per biome (`assets/pixel/biomes/<biome>.pxo`, layers: Walls, Helpers, Hazards, Creatures, FX, Backdrop).
+
+Suggested build order:
+1. Mushroom Forest, then Ancient Ruins. Mostly reskins, so the role system gets proven early.
+2. Root Cave, then Crystal Cave.
+3. Desert, Hive Hollow, Storm Cliffs, Sky Ruins and Starfall Garden.
+
+### 16.8 Code work estimate (game agent)
+- `Zones` becomes `Biomes`:
+  - per-biome role tables, day and night palettes, wall tile, backdrop textures and ambient settings
+  - a day/night roll per run
+  - the shuffled loop after 5,000 m
+- The chunk library spawns **roles** instead of concrete classes; the biome picks the class, sprite and stats.
+- NEW mechanics:
+  - puffball
+  - honey drip (sticky)
+  - dart trap
+  - growing crystals
+  - light beam
+  - prism pickup
+  - dust devil / wind current
+  - sandstorm wind
+  - lightning strike
+- Transition band: 30% mixing of the two biomes' objects, the transition tile, the gateway set piece, and a 60 m crossfade.
+
+### 16.9 Open questions
+Resolved 2026-12-05:
+- **Lineup:** Hive Hollow replaces Frozen Falls.
+- **Bosses:** one per biome (§16.6).
+- **Taxis:** only some biomes, with their own characters (§16.4.1).
+- **First biome to draw:** Mushroom Forest.
+
+Defaults taken while you were away (2026-12-05). Change any of them and the art still works:
+- **Q2. Order:** kept the story order. Biome order is one list in each biome's `biome.json` / the code's biome table, so it's cheap to reorder.
+- **Q3. Day/night:** a coin flip per run. Using the real clock instead would be a one-line change.
+- **Q5. NEW mechanics:** all nine are kept and their art is drawn. Code can still cut any of them; the biome falls back to the reskinned roles.
+
+### 16.10 Art delivery format (for the game agent)
+Each biome lives in `assets/pixel/biomes/<id>/` with **the same file names in every biome**, so code can load by role: `Art.load_path("res://assets/pixel/biomes/%s/%s.png" % [biome, role])`.
+
+| File | Size | Role / use |
+|---|---|---|
+| `wall.png` | 48×96, tiles in x and y | Wall tile (same layout as `bark_wall_tile`: inner edge on the right, rim on x = 47) |
+| `wall_transition.png` | 48×96 | The previous biome's wall at the bottom, this biome's at the top. Place it once at the seam. |
+| `bg_far.png`, `bg_mid.png`, `bg_near.png` | 240×640, tile in y | Grey backdrop layers; tint with the palette as `Backdrop` does now |
+| `bounce.png`, `fling.png`, `swing_tile.png` | about 40×26, 64×22, 16×32 | Helpers. Same anchor and size rules as fungus, branch and `vine_tile`. |
+| `swing_anchor.png` | 28×20 | Top of the swing (like `vine_anchor`) |
+| `wall_spike.png`, `slick.png`, `crumble.png` | 18×48, 18×44, 48×24 | Wall hazards |
+| `drop.png` | about 16–20 px | Falling object |
+| `patrol.png`, `diver.png`, `swarm_unit.png` + `swarm_home.png` | strips | Creatures. `<name>_anim.json` uses the same format as `spider_anim.json`. |
+| `lurker_pocket.png`, `lurker_lunge.png` | 32×32, 48×22 | Same layout as the snake |
+| `shooter.png` + `shot.png` | | Same as the spore mushroom and spore |
+| `boss.png` | strip + `boss_anim.json` | idle / attack-windup / attack / hurt-leave |
+| `taxi.png` | strip + `taxi_anim.json` | Only in biomes that have a taxi |
+| `new_*.png` | | Art for that biome's NEW mechanic (see the notes in each `biome.json`) |
+| `gateway.png` | 48×48 | Decorative clump on both walls at the seam (mirror it for the right wall) |
+| `fx_ambient.png` | 8×8 strip | Ambient particle |
+| `biome.json` | | Name, height range, day and night palettes (same keys as `Zones.LIST`), the role → file list and the NEW mechanic notes |
+| `<id>.pxo` | | Pixelorama project with every sprite on layers: Walls, Helpers, Hazards, Creatures, FX, Backdrop |
+
+The generator is `tools/art/gen_biomes.py` (built on `pixel_kit.py` + `biome_kit.py`). Run `python3 tools/art/gen_biomes.py [biome_id ...]` to rebuild.
+
+### 16.11 Art delivered (2026-12-05)
+Every new biome has a folder `assets/pixel/biomes/<id>/` in the §16.10 format, plus a 6-layer Pixelorama project `<id>.pxo`. That's **179 sprite files** in total. `assets/pixel/biomes/jungle/biome.json` maps the jungle's existing sprites to the same role names and adds its new day palette.
+
+| Biome | Roles delivered | Boss | Taxi | NEW mechanic art |
+|---|---|---|---|---|
+| Mushroom Forest | wall, transition, crumble, 3 bg, bounce, fling, swing, anchor, wall_spike, slick, drop, patrol (rhino beetle), gateway, fx | Puffball Toad (idle/windup/attack + tongue tile) | Luna moth | `new_puffball` |
+| Ancient Ruins | + lurker (temple cobra), shooter + shot | Stone Guardian (+ falling block) | none | dart trap = `shooter` |
+| Root Cave | + patrol (bat), diver (big bat), lurker (centipede) | Giant Bat | Fruit bat | glowworm thread = `swing_tile` |
+| Crystal Cave | + swarm (crystal mites + geode) | Crystal Golem Beetle | none | `new_grow_spike`, `new_beam_*`, `new_prism` |
+| Desert Dunes | + diver (vulture), lurker (scorpion) | Sand Worm (hole → burst) | none | `new_dust_devil`; sandstorm uses `fx_ambient` streaks |
+| Hive Hollow | + diver (hornet), swarm (guard bees + comb) | Hornet Queen | Hummingbird | honey drip = `slick` (sticky) |
+| Storm Cliffs | + patrol (storm petrel) | Thunderbird | none | `new_lightning` + `new_lightning_spark` |
+| Sky Ruins | + diver (eagle) | Cloud Serpent | none | `new_wind` |
+| Starfall Garden | + diver (shooting star), swarm (void wisps + rift) | Moon Moth | Comet | meteor `drop` |
+
+- **Previews:**
+  - `assets/pixel/biomes/preview_night.png` and `preview_day.png` show one mock game screen per biome: palette, backdrop, walls, objects, boss and the spider.
+  - `tools/art/gen_biome_preview.py` rebuilds them.
+- **Day vs night:** sprites are shared. The day screens keep the walls dark against bright skies, which frames the play area. If playtests want sunlit walls, the generator can re-render walls with a warm ramp.
+- **For the game agent:** every `biome.json` has `palettes.day/night` (same keys as `Zones.LIST`, plus `rim`), `roles` (file per role), `anims` (`*_anim.json` per animated role, same format as `spider_anim.json`) and `notes` (how each NEW mechanic and boss should behave).
+- **Rebuild:** `python3 tools/art/gen_biomes.py [ids]` rebuilds the PNGs and `tools/art/_layers/<id>_*.png`. Reloading the `.pxo` layers is done through the Pixelorama MCP (`set_content` on each cel, then save).
+- **Weakest pieces, worth a second pass after playtesting:**
+  - the Sand Worm boss (reads a bit like a log)
+  - the desert mesas in the backdrop (blocky)
+  - the two-frame creature animations (only 2 frames each)
+
+### 16.12 Biome code (2026-12-05), ready for playtesting
+- **Biome data, `scripts/world/biomes.gd` (`Biomes`):** replaces `Zones` and reads each `biome.json`. It holds the 10-biome order (500 m each), the day/night coin flip, the shuffled laps after 5,000 m, and the 60 m crossfade of palette and backdrop. Near a seam, 30% of objects come from the neighbouring biome.
+- **Roles:**
+  - Chunk entries are roles (`LevelGenerator.TYPE_ROLE`), and each object wears its biome's art (`JJObject.biome`, `role`).
+  - When a biome has no art for a role, it gets recast (`Biomes.CAST`). For example, the crystal patrol becomes crystal mites, and the mushroom shooter borrows the jungle spore mushroom.
+  - Death causes use biome names, such as "rhino beetle" or "dart trap".
+- **Walls:** each 96 px row uses its biome's wall. The row at a seam uses the transition tile, with gateway clumps on both walls. Backdrop layers crossfade, and the ambient particle changes with the biome.
+- **NEW mechanics:**
+  - puffball (`Fungus` with `puff`)
+  - dart trap (shooter with a straight dart)
+  - honey (sticky slick: the next leap is 70%)
+  - growing crystals (`GrowSpike`), light beam (`LightBeam`), prism (+3 coins)
+  - dust devil and wind updraft (`WindColumn`, which lifts mid-air jumps)
+  - desert sandstorm waves (sideways push and haze)
+  - lightning (`Lightning`, with a screen flash)
+  - Three special chunks (`needs: special`) spawn them, only in biomes that have them.
+- **Bosses:** one per biome, 420 m in. The jungle keeps the Rival Monkey. The other nine use `BiomeBoss` with the movement and attack lists in `Biomes.BOSSES`: drop, spit, lane, summon, lightning, burst and gust.
+- **Taxis:** the taxi power-up spawns only in biomes with a taxi, and you ride that biome's character.
+- **Playtest:** the main menu has "Start: <biome>" and day/night buttons. `tests/biome_shots.tscn -- <dir> [day|night]` screenshots every biome and its boss.
+- **Not done yet:**
+  - Jungle intro heights are not squeezed into 500 m. Chunks still use the absolute §4 heights.
+  - The prism gives coins instead of a magnet, since coins are height-based.
+  - There are no new sound effects; lightning and beams reuse existing sounds.
+  - Bosses don't have per-boss tuning yet.
+

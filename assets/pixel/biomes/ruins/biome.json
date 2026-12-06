@@ -1,0 +1,65 @@
+{
+ "id": "ruins",
+ "name": "Ancient Ruins",
+ "from_m": 1000,
+ "to_m": 1500,
+ "palettes": {
+  "night": {
+   "bg_top": "#060a16",
+   "bg_bot": "#1a2438",
+   "tint": "#c8d4f0",
+   "far": "#1a2440",
+   "mid": "#243050",
+   "near": "#060810",
+   "dark": 0.0,
+   "rain": 0.0,
+   "stars": 0.25,
+   "rim": "#8ff4ff"
+  },
+  "day": {
+   "bg_top": "#f0dcb0",
+   "bg_bot": "#c8b088",
+   "tint": "#fff4e0",
+   "far": "#c0a880",
+   "mid": "#9a8460",
+   "near": "#2a2014",
+   "dark": 0.0,
+   "rain": 0.0,
+   "stars": 0.0,
+   "rim": "#ffe9a8"
+  }
+ },
+ "roles": {
+  "wall": "wall.png",
+  "wall_transition": "wall_transition.png",
+  "crumble": "crumble.png",
+  "bg_far": "bg_far.png",
+  "bg_mid": "bg_mid.png",
+  "bg_near": "bg_near.png",
+  "bounce": "bounce.png",
+  "fling": "fling.png",
+  "swing_tile": "swing_tile.png",
+  "swing_anchor": "swing_anchor.png",
+  "wall_spike": "wall_spike.png",
+  "slick": "slick.png",
+  "drop": "drop.png",
+  "lurker_pocket": "lurker_pocket.png",
+  "lurker_lunge": "lurker_lunge.png",
+  "shooter": "shooter.png",
+  "shot": "shot.png",
+  "boss": "boss.png",
+  "boss_projectile": "boss_projectile.png",
+  "fx_ambient": "fx_ambient.png",
+  "gateway": "gateway.png"
+ },
+ "anims": {
+  "lurker_lunge": "lurker_lunge_anim.json",
+  "shooter": "shooter_anim.json",
+  "boss": "boss_anim.json",
+  "fx_ambient": "fx_ambient_anim.json"
+ },
+ "notes": {
+  "shooter": "NEW dart trap: a wall slot. 'warn' glows ~0.5 s, then a shot.png dart flies horizontally across the gap.",
+  "boss": "Stone Guardian: a carved head at the top. 'windup' = eyes blaze; 'attack' = mouth opens and drops boss_projectile blocks at the spider's X (drop warning first)."
+ }
+}

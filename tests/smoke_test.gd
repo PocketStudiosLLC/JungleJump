@@ -267,22 +267,46 @@ func _run() -> void:
 	var gained: float = game.height_at(sp.position.y) - h0
 	check(gained > 65.0 and sp.state != Spider.State.TAXI, "taxi climbs %.0f m then drops off" % gained)
 
-	# Zones, rival monkey
+	# Biomes (spec §16), bosses
 	game.max_height_m = 1001.0
 	game._apply_zone(1001.0)
-	check(game.zone_index == 1, "zone changes to Mist Canopy at 750 m")
+	check(game.zone_index == 2 and game.biome_id == "ruins", "biome changes every 500 m (%s at 1001 m)" % game.biome_id)
+	game.max_height_m = 1421.0
 	game._maybe_spawn_monkey()
-	check(game.monkey != null, "rival monkey appears at 1000 m")
+	check(game.monkey is BiomeBoss, "biome boss appears 420 m into a biome")
 	var throws := 0
 	for i in 240:
 		await get_tree().physics_frame
 		throws = game.objects.filter(func(o): return is_instance_valid(o) and o.kind == JJObject.Kind.DROP).size()
 		if throws > 0:
 			break
-	check(throws > 0, "monkey throws coconuts")
-	check(Zones.blend_at(2480.0).dark > 0.1 and Zones.blend_at(2400.0).dark == 0.0, "palette crossfades over 50 m into Storm Crown")
-	game._apply_zone(2600.0)
+	check(throws > 0, "Stone Guardian drops blocks")
+	var p_a: Dictionary = game.biomes.palette_at(430.0)
+	var p_b: Dictionary = game.biomes.palette_at(470.0)
+	check(p_a.bg_top == Biomes.palette("jungle", game.biomes.mode).bg_top and p_b.bg_top != p_a.bg_top, "palette crossfades over 60 m before a seam")
+	check(Biomes.cast("crystal", "patrol") == ["crystal", "swarm"] and Biomes.cast("mushroom", "shooter") == ["jungle", "shooter"], "missing roles are recast")
+	game._apply_zone(3600.0)
 	check(game.grip_mult < 1.0, "storm rain shortens grip")
+
+	# Every biome can build every chunk, and its objects wear that biome's art
+	var errors_before: int = game.objects.size()
+	var spawned_ok := true
+	for seg in Biomes.ORDER.size():
+		var id: String = game.biomes.id_for_segment(seg)
+		var hh := seg * Biomes.LEN_M + 200.0
+		var yy: float = game.start_y - hh * Tuning.PX_PER_M
+		for c in ChunkLibrary.CHUNKS:
+			game.generator._build(c, yy, hh)
+		await frames(2)
+		var mine: int = game.objects.filter(func(o): return is_instance_valid(o) and o.biome == id).size()
+		if mine < 10:
+			spawned_ok = false
+			print("   biome %s only spawned %d objects" % [id, mine])
+		for o in game.objects.duplicate():
+			if is_instance_valid(o):
+				o.queue_free()
+		await frames(1)
+	check(spawned_ok and errors_before >= 0, "all 10 biomes spawn every chunk")
 
 		# Chunk data sanity: wall objects on the same side must not overlap
 	var overlaps: Array = []

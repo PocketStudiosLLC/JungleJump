@@ -1,0 +1,70 @@
+{
+ "id": "crystal",
+ "name": "Crystal Cave",
+ "from_m": 2000,
+ "to_m": 2500,
+ "palettes": {
+  "night": {
+   "bg_top": "#08041a",
+   "bg_bot": "#1c0c38",
+   "tint": "#e0c8ff",
+   "far": "#24104a",
+   "mid": "#341a64",
+   "near": "#0a0418",
+   "dark": 0.0,
+   "rain": 0.0,
+   "stars": 0.1,
+   "rim": "#8ff4ff"
+  },
+  "day": {
+   "bg_top": "#c8b0f0",
+   "bg_bot": "#80c8e8",
+   "tint": "#ffffff",
+   "far": "#9a80d0",
+   "mid": "#7a5ab0",
+   "near": "#2a1848",
+   "dark": 0.0,
+   "rain": 0.0,
+   "stars": 0.0,
+   "rim": "#ffe9a8"
+  }
+ },
+ "roles": {
+  "wall": "wall.png",
+  "wall_transition": "wall_transition.png",
+  "crumble": "crumble.png",
+  "bg_far": "bg_far.png",
+  "bg_mid": "bg_mid.png",
+  "bg_near": "bg_near.png",
+  "bounce": "bounce.png",
+  "fling": "fling.png",
+  "swing_tile": "swing_tile.png",
+  "swing_anchor": "swing_anchor.png",
+  "new_prism": "new_prism.png",
+  "wall_spike": "wall_spike.png",
+  "new_grow_spike": "new_grow_spike.png",
+  "new_beam_emitter": "new_beam_emitter.png",
+  "new_beam_tile": "new_beam_tile.png",
+  "new_beam_warn_tile": "new_beam_warn_tile.png",
+  "drop": "drop.png",
+  "swarm_unit": "swarm_unit.png",
+  "swarm_home": "swarm_home.png",
+  "boss": "boss.png",
+  "fx_ambient": "fx_ambient.png",
+  "gateway": "gateway.png"
+ },
+ "anims": {
+  "new_prism": "new_prism_anim.json",
+  "new_grow_spike": "new_grow_spike_anim.json",
+  "new_beam_emitter": "new_beam_emitter_anim.json",
+  "swarm_unit": "swarm_unit_anim.json",
+  "boss": "boss_anim.json",
+  "fx_ambient": "fx_ambient_anim.json"
+ },
+ "notes": {
+  "new_prism": "NEW pickup: coins nearby glow and drift to the spider for 5 s.",
+  "new_grow_spike": "NEW: spikes grow out on a timer. Frame 0 (sparkle) is the telegraph; play 'grow' forward, hold, then backward.",
+  "new_beam": "NEW light beam: two emitters face each other across the gap; warn tile shimmers ~0.8 s, then beam tile (tile in x) for ~0.6 s. Touch = hit.",
+  "boss": "Crystal Golem Beetle: 'windup' = back crystals turn white; 'attack' = fires a light beam (use new_beam_tile across a lane)."
+ }
+}

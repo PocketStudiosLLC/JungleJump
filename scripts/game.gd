@@ -1,6 +1,6 @@
 extends Node2D
-## One run: camera, scrolling, spawning, zones, boss, power-ups, scoring,
-## fall/revive/game over.
+## One run: camera, scrolling, spawning, biomes (spec §16), bosses, power-ups,
+## scoring, fall/revive/game over.
 
 enum Phase { PLAYING, REVIVE, OVER }
 
@@ -20,21 +20,27 @@ var shake := 0.0
 
 var max_height_m := 0.0
 var run_coins := 0
+var bonus_coins := 0
 var run_time := 0.0
 var next_milestone_m := 250
 var passed_best := false
 var revive_used := false
 var hint_stage := 0  # 0 = leap hint, 1 = waiting for first hang, 2 = aim hint, 3 = done
 
-# Zones / power-ups / boss
-var zone_index := 0
+# Biomes / power-ups / boss
+var biomes: Biomes
+var zone_index := 0          # biome segment (500 m each)
+var biome_id := "jungle"
 var grip_mult := 1.0
 var hazard_scale := 1.0
 var slowmo_left := 0.0
 var lantern_left := 0.0
-var next_monkey_m := Tuning.MONKEY_FIRST_M
-var monkey_count := 0
-var monkey: RivalMonkey = null
+var next_boss_seg := 0
+var monkey_count := 0        # bosses met this run (they get faster)
+var monkey: JJObject = null  # the current boss (Rival Monkey or BiomeBoss)
+var gust := Vector2.ZERO     # sideways push on mid-air jumps (sandstorm, Moon Moth)
+var _gust_left := 0.0
+var _storm_timer := 12.0
 var _danger_on := false
 
 var world: Node2D
@@ -50,12 +56,18 @@ var _modulate: CanvasModulate
 var _rain: CPUParticles2D
 var _stars: CPUParticles2D
 var _moon: Sprite2D
+var _ambient: CPUParticles2D
+var _ambient_id := ""
+var _streaks: CPUParticles2D
+var _flash: ColorRect
+var _haze: ColorRect
 var pause_on_focus_loss := true  # tools turn this off
 
 
 func _ready() -> void:
 	rng.randomize()
 	print("SpiderJump run seed: ", rng.seed)
+	biomes = Biomes.new(rng)
 	_build_background()
 
 	camera = Camera2D.new()
@@ -68,7 +80,7 @@ func _ready() -> void:
 	add_child(_modulate)
 	backdrop = Backdrop.new()
 	add_child(backdrop)
-	walls = Walls.new()
+	walls = Walls.new(biomes, start_y)
 	add_child(walls)
 	add_child(Decor.new(Decor.Type.GROUND))
 	if GameState.best_height_m > 0:
@@ -157,6 +169,37 @@ func crumble_at(r: Rect2, wall_side: int) -> CrumbleBark:
 	return null
 
 
+## The slick patch (moss, slime, honey...) the spider is on, if any.
+func wall_patch_at(r: Rect2, wall_side: int) -> WallPatch:
+	for o: JJObject in objects:
+		if is_instance_valid(o) and o.kind == JJObject.Kind.MOSS and o.side == wall_side and o.overlaps(r):
+			return o as WallPatch
+	return null
+
+
+## Extra acceleration on a mid-air spider: wind columns lift, gusts push sideways.
+func air_force(p: Vector2, v: Vector2) -> Vector2:
+	var f := gust
+	for o: JJObject in objects:
+		if is_instance_valid(o) and o.kind == JJObject.Kind.WIND and (o as WindColumn).contains(p):
+			f += (o as WindColumn).lift(v)
+	return f
+
+
+func start_gust(dir: float, seconds: float, push: float) -> void:
+	gust = Vector2(dir * push, 0)
+	_gust_left = seconds
+	_streaks.emitting = true
+	_streaks.direction = Vector2(dir, 0.05)
+	_streaks.position.x = -dir * 140.0
+
+
+func flash(alpha: float) -> void:
+	_flash.color.a = alpha
+	var tw := create_tween()
+	tw.tween_property(_flash, "color:a", 0.0, 0.35)
+
+
 func wall_blocked(r: Rect2, wall_side: int) -> bool:
 	for o: JJObject in objects:
 		if is_instance_valid(o) and o.kind == JJObject.Kind.CRUMBLE and o.side == wall_side and (o as CrumbleBark).blocks(r):
@@ -193,6 +236,7 @@ func _physics_process(delta: float) -> void:
 		_on_new_height()
 
 	_update_powerups(delta)
+	_update_weather(delta)
 	_apply_zone(max_height_m)
 
 	var dist := cam_bottom() - player.position.y
@@ -218,7 +262,7 @@ func _physics_process(delta: float) -> void:
 
 func _on_new_height() -> void:
 	hud.set_height(int(max_height_m))
-	var coins := int(max_height_m / Tuning.COIN_EVERY_M)
+	var coins := int(max_height_m / Tuning.COIN_EVERY_M) + bonus_coins
 	if coins > run_coins:
 		run_coins = coins
 		hud.set_coins(run_coins, true)
@@ -242,36 +286,78 @@ func _cleanup() -> void:
 	for o: JJObject in objects.duplicate():
 		if not is_instance_valid(o):
 			continue
-		if o.kind == JJObject.Kind.DROP or o.kind == JJObject.Kind.MONKEY or o.kind == JJObject.Kind.HORNBILL:
+		if o.kind in [JJObject.Kind.DROP, JJObject.Kind.MONKEY, JJObject.Kind.HORNBILL, JJObject.Kind.BOSS, JJObject.Kind.LIGHTNING]:
 			continue
 		if o.global_position.y > limit:
 			o.queue_free()
 
 
-# ---------------------------------------------------------------- zones
+# ---------------------------------------------------------------- biomes
 
 var _current_pal: Dictionary = {}
 
 
+## Name kept from the zone system: applies the biome palette, backdrop and ambience
+## for a height, and announces a new biome.
 func _apply_zone(h: float, force := false) -> void:
-	var idx := Zones.index_at(h)
+	var idx := biomes.segment(h)
 	if idx != zone_index or force:
+		biome_id = biomes.id_for_segment(idx)
 		if not force:
-			hud.show_banner(Zones.LIST[idx].name)
+			hud.show_banner(Biomes.display_name(biome_id))
 			Audio.sfx("fanfare", -6.0)
 		zone_index = idx
-	var pal := Zones.blend_at(h)
+		_storm_timer = 12.0
+	var pal := biomes.palette_at(h)
 	_current_pal = pal
 	_bg_grad.set_color(0, pal.bg_top)
 	_bg_grad.set_color(1, pal.bg_bot)
 	_modulate.color = pal.tint
 	backdrop.apply(pal)
+	backdrop.set_biomes(biomes.backdrop_at(h))
 	grip_mult = lerpf(1.0, Tuning.STORM_GRIP_MULT, pal.rain)
 	_rain.emitting = pal.rain > 0.3
 	_stars.modulate.a = pal.stars
 	_stars.emitting = pal.stars > 0.05
 	_moon.modulate.a = pal.stars
 	_moon.visible = pal.stars > 0.02
+	_set_ambient(biome_id)
+
+
+func _set_ambient(id: String) -> void:
+	if id == _ambient_id:
+		return
+	_ambient_id = id
+	var t := Biomes.tex(id, "fx_ambient")
+	if t == null:
+		return
+	_ambient.texture = t
+	var mat := _ambient.material as CanvasItemMaterial
+	mat.particles_anim_h_frames = maxi(1, int(t.get_width() / maxf(t.get_height(), 1.0)))
+	_streaks.texture = t
+	(_streaks.material as CanvasItemMaterial).particles_anim_h_frames = mat.particles_anim_h_frames
+
+
+## Desert sandstorm waves: every so often wind pushes mid-air jumps and sand haze
+## rolls in (spec §16.4 #6). Gusts from bosses use the same push.
+func _update_weather(delta: float) -> void:
+	if _gust_left > 0.0:
+		_gust_left -= delta
+		if _gust_left <= 0.0:
+			gust = Vector2.ZERO
+			_streaks.emitting = false
+	var storm: Dictionary = Biomes.STORMS.get(biome_id, {})
+	var haze_target := 0.0
+	if not storm.is_empty() and scroll_started:
+		_storm_timer -= delta
+		if _storm_timer <= 0.0:
+			_storm_timer = float(storm.every)
+			start_gust(-1.0 if rng.randf() < 0.5 else 1.0, float(storm.length), float(storm.push))
+			hud.show_banner("Sandstorm!")
+			Audio.sfx("buzz", -8.0)
+		if _gust_left > 0.0:
+			haze_target = 0.22
+	_haze.color.a = move_toward(_haze.color.a, haze_target, delta * 0.3)
 
 
 # ---------------------------------------------------------------- power-ups / boss
@@ -288,13 +374,17 @@ func collect_powerup(p: PowerUp) -> void:
 			player.set_helmet(true)
 			hud.set_power("helmet", -1.0)
 		"taxi":
-			player.start_taxi(Tuning.TAXI_M * Tuning.PX_PER_M)
+			player.start_taxi(Tuning.TAXI_M * Tuning.PX_PER_M, p.biome)
 			hud.set_power("taxi", -1.0)
 		"slowmo":
 			slowmo_left = Tuning.SLOWMO_TIME
 			Audio.sfx("slowmo")
 		"lantern":
 			lantern_left = Tuning.LANTERN_TIME
+		"prism":
+			bonus_coins += PowerUp.PRISM_COINS
+			_on_new_height()
+			hud.set_coins(run_coins, true)
 
 
 func _update_powerups(delta: float) -> void:
@@ -309,17 +399,37 @@ func _update_powerups(delta: float) -> void:
 		hud.set_power("helmet", 0.0)
 
 
+## One boss per biome, BOSS_AT_M into it (spec §16.6). The jungle keeps the Rival
+## Monkey; later laps bring bosses back faster (monkey_count).
 func _maybe_spawn_monkey() -> void:
-	if monkey != null or max_height_m < next_monkey_m:
+	if monkey != null:
 		return
-	monkey = RivalMonkey.new(monkey_count)
+	var seg := biomes.segment(max_height_m)
+	if seg < next_boss_seg or max_height_m - seg * Biomes.LEN_M < Biomes.BOSS_AT_M:
+		return
+	next_boss_seg = seg + 1
+	var id := biomes.id_for_segment(seg)
+	var title: String
+	if id == "jungle":
+		var m := RivalMonkey.new(monkey_count)
+		m.finished.connect(_on_boss_finished.bind("Monkey fled!"))
+		monkey = m
+		title = "RIVAL MONKEY!"
+	else:
+		var bb := BiomeBoss.new(id, monkey_count)
+		bb.finished.connect(_on_boss_finished.bind("%s fled!" % Biomes.cause_name(id, "boss")))
+		monkey = bb
+		title = Biomes.cause_name(id, "boss").to_upper() + "!"
+	monkey.biome = id
+	monkey.role = "boss"
 	add_object(monkey)
-	monkey.finished.connect(func():
-		monkey = null
-		hud.show_banner("Monkey fled!"))
 	monkey_count += 1
-	next_monkey_m += Tuning.MONKEY_EVERY_M
-	hud.show_banner("RIVAL MONKEY!")
+	hud.show_banner(title)
+
+
+func _on_boss_finished(msg: String) -> void:
+	monkey = null
+	hud.show_banner(msg)
 
 
 # ---------------------------------------------------------------- events
@@ -373,6 +483,8 @@ func _on_hit() -> void:
 
 func death_cause() -> String:
 	if player.last_hit_kind >= 0 and player.clock - player.last_hit_time < 4.0:
+		if player.last_hit_name != "":
+			return player.last_hit_name
 		return JJObject.KIND_NAMES[player.last_hit_kind]
 	if player.state == Spider.State.CLING:
 		return "slipped"
@@ -402,7 +514,7 @@ func _revive() -> void:
 	var vs := view_size()
 	var top := cam_top()
 	for o: JJObject in objects.duplicate():
-		if is_instance_valid(o) and o.is_hazard and o.kind != JJObject.Kind.MONKEY and o.global_position.y > top - vs.y * 0.2:
+		if is_instance_valid(o) and o.is_hazard and o.kind != JJObject.Kind.MONKEY and o != monkey and o.global_position.y > top - vs.y * 0.2:
 			o.queue_free()
 	var wall_side := -1 if player.position.x < Tuning.WORLD_W * 0.5 else 1
 	player.place_on_wall(wall_side, cam_y + vs.y * 0.17)
@@ -496,7 +608,48 @@ func _build_particles() -> void:
 	ramp.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 0.9), Color(1, 1, 1, 0.9), Color(1, 1, 1, 0)])
 	ff.color_ramp = ramp
 	ff.z_index = 1
+	var mat := CanvasItemMaterial.new()
+	mat.particles_animation = true
+	mat.particles_anim_loop = true
+	ff.material = mat
+	ff.anim_speed_min = 4.0
+	ff.anim_speed_max = 6.0
 	camera.add_child(ff)
+	_ambient = ff
+
+	_streaks = CPUParticles2D.new()
+	_streaks.emitting = false
+	_streaks.local_coords = false
+	_streaks.amount = 60
+	_streaks.lifetime = 0.9
+	_streaks.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	_streaks.emission_rect_extents = Vector2(10, 260)
+	_streaks.spread = 4.0
+	_streaks.gravity = Vector2.ZERO
+	_streaks.initial_velocity_min = 260.0
+	_streaks.initial_velocity_max = 380.0
+	_streaks.z_index = 36
+	var smat := CanvasItemMaterial.new()
+	smat.particles_animation = true
+	smat.particles_anim_loop = true
+	_streaks.material = smat
+	_streaks.anim_speed_min = 3.0
+	_streaks.anim_speed_max = 3.0
+	camera.add_child(_streaks)
+
+	var fl := CanvasLayer.new()
+	fl.layer = 6
+	add_child(fl)
+	_haze = ColorRect.new()
+	_haze.color = Color(0.85, 0.62, 0.35, 0.0)
+	_haze.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_haze.set_anchors_preset(Control.PRESET_FULL_RECT)
+	fl.add_child(_haze)
+	_flash = ColorRect.new()
+	_flash.color = Color(0.92, 0.95, 1.0, 0.0)
+	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_flash.set_anchors_preset(Control.PRESET_FULL_RECT)
+	fl.add_child(_flash)
 
 	_rain = CPUParticles2D.new()
 	_rain.emitting = false

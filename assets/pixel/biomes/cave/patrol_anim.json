@@ -1,0 +1,16 @@
+{
+ "frame_size": [
+  44,
+  30
+ ],
+ "animations": [
+  {
+   "name": "idle",
+   "first": 0,
+   "count": 2,
+   "fps": 10,
+   "loop": true,
+   "strip": "patrol_idle.png"
+  }
+ ]
+}

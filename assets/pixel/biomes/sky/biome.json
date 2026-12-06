@@ -1,0 +1,62 @@
+{
+ "id": "sky",
+ "name": "Sky Ruins",
+ "from_m": 4000,
+ "to_m": 4500,
+ "palettes": {
+  "day": {
+   "bg_top": "#4aa0f0",
+   "bg_bot": "#b8e0ff",
+   "tint": "#ffffff",
+   "far": "#d8ecff",
+   "mid": "#b0d0f0",
+   "near": "#3a5a8a",
+   "dark": 0.0,
+   "rain": 0.0,
+   "stars": 0.0,
+   "rim": "#ffe9a8"
+  },
+  "night": {
+   "bg_top": "#02030c",
+   "bg_bot": "#1c2a5e",
+   "tint": "#e6ebff",
+   "far": "#27346a",
+   "mid": "#33427c",
+   "near": "#0b1030",
+   "dark": 0.0,
+   "rain": 0.0,
+   "stars": 1.0,
+   "rim": "#8ff4ff"
+  }
+ },
+ "roles": {
+  "wall": "wall.png",
+  "wall_transition": "wall_transition.png",
+  "crumble": "crumble.png",
+  "bg_far": "bg_far.png",
+  "bg_mid": "bg_mid.png",
+  "bg_near": "bg_near.png",
+  "bounce": "bounce.png",
+  "fling": "fling.png",
+  "swing_tile": "swing_tile.png",
+  "swing_anchor": "swing_anchor.png",
+  "wall_spike": "wall_spike.png",
+  "drop": "drop.png",
+  "diver": "diver.png",
+  "new_wind": "new_wind.png",
+  "boss": "boss.png",
+  "fx_ambient": "fx_ambient.png",
+  "gateway": "gateway.png"
+ },
+ "anims": {
+  "diver": "diver_anim.json",
+  "new_wind": "new_wind_anim.json",
+  "boss": "boss_anim.json",
+  "fx_ambient": "fx_ambient_anim.json"
+ },
+ "notes": {
+  "new_wind": "NEW wind current: tile/rotate the streaks to show updraft columns (point up) or sideways gust lanes.",
+  "boss": "Cloud Serpent: weaves across the top in a sine path; 'windup' = eyes red, 'attack' = tail sweep down one lane.",
+  "sky": "The moon (assets/pixel/moon.png) belongs here at night."
+ }
+}

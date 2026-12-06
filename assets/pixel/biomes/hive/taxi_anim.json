@@ -1,0 +1,16 @@
+{
+ "frame_size": [
+  40,
+  31
+ ],
+ "animations": [
+  {
+   "name": "idle",
+   "first": 0,
+   "count": 2,
+   "fps": 14,
+   "loop": true,
+   "strip": "taxi_idle.png"
+  }
+ ]
+}

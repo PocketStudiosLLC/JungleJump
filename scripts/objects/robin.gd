@@ -1,12 +1,13 @@
 class_name Robin
 extends JJObject
-## Flies a fixed horizontal (wall to wall) or vertical (up/down) patrol.
+## Flies a fixed horizontal (wall to wall) or vertical (up/down) patrol (role "patrol").
 
 var horizontal := true
 var speed := 55.0
 var _origin := Vector2.ZERO
 var _dir := 1.0
-var _sprite: Sprite2D
+var _sprite: AnimatedSprite2D
+const SPEED_MULT := {"mushroom": 0.8, "storm": 1.3, "cave": 1.1}
 var _t := 0.0
 var _chirped := false
 
@@ -22,7 +23,8 @@ func _init(is_horizontal: bool, mult: float) -> void:
 
 func _ready() -> void:
 	_origin = position
-	_sprite = Art.sprite("robin")
+	speed *= float(SPEED_MULT.get(biome, 1.0))
+	_sprite = Biomes.anim_sprite(biome, "patrol")
 	add_child(_sprite)
 
 

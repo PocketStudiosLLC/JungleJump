@@ -1,0 +1,16 @@
+{
+ "frame_size": [
+  36,
+  28
+ ],
+ "animations": [
+  {
+   "name": "idle",
+   "first": 0,
+   "count": 2,
+   "fps": 16,
+   "loop": true,
+   "strip": "diver_idle.png"
+  }
+ ]
+}

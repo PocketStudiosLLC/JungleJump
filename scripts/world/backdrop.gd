@@ -1,8 +1,8 @@
 class_name Backdrop
 extends Node2D
-## Parallax depth (spec §6.2): far trunks, mid trunks + hanging vines, and dark
-## foreground fronds at the screen edges. Uses the art agent's grey bg_far/mid/near
-## strips (240x640, tile vertically) tinted by the zone palette; falls back to
+## Parallax depth (spec §6.2): far, mid and near layers. Uses the art agent's grey
+## bg_far/mid/near strips (240x640, tile vertically) tinted by the palette; each biome
+## has its own set and they crossfade before a seam (spec §16.5). Falls back to
 ## procedural shapes if a strip is missing.
 
 const REPEAT_H := 640.0
@@ -43,11 +43,20 @@ func apply(pal: Dictionary) -> void:
 	_near_art.modulate = pal.near
 
 
+## Biome art: [current id, next id, crossfade t] from Biomes.backdrop_at.
+func set_biomes(blend: Array) -> void:
+	for l: _Layer in [_far_art, _mid_art, _near_art]:
+		l.set_pair(blend[0], blend[1], blend[2])
+
+
 class _Layer extends Node2D:
 	var kind := 0
 	var seed_value := 0
 
 	var tex: Texture2D
+	var tex_b: Texture2D
+	var mix := 0.0
+	var _key := ""
 
 	func _init(k: int, s: int) -> void:
 		kind = k
@@ -56,9 +65,26 @@ class _Layer extends Node2D:
 		if ResourceLoader.exists(path):
 			tex = load(path)
 
+	func set_pair(a: String, b: String, t: float) -> void:
+		var role: String = ["bg_far", "bg_mid", "bg_near"][kind]
+		var key := "%s|%s|%.2f" % [a, b, t]
+		if key == _key:
+			return
+		_key = key
+		var ta := Biomes.tex(a, role)
+		if ta:
+			tex = ta
+		tex_b = Biomes.tex(b, role) if t > 0.0 else null
+		mix = t
+		queue_redraw()
+
 	func _draw() -> void:
 		if tex:
-			draw_texture(tex, Vector2.ZERO)
+			if tex_b and mix > 0.0 and tex_b != tex:
+				draw_texture(tex, Vector2.ZERO, Color(1, 1, 1, minf(1.0, 2.0 * (1.0 - mix))))
+				draw_texture(tex_b, Vector2.ZERO, Color(1, 1, 1, minf(1.0, 2.0 * mix)))
+			else:
+				draw_texture(tex, Vector2.ZERO)
 			return
 		var rng := RandomNumberGenerator.new()
 		rng.seed = seed_value

@@ -1,0 +1,84 @@
+{
+ "size": [
+  720,
+  842
+ ],
+ "sprites": {
+  "bg_far.png": [
+   0,
+   0
+  ],
+  "bg_mid.png": [
+   240,
+   0
+  ],
+  "bg_near.png": [
+   480,
+   0
+  ],
+  "wall.png": [
+   0,
+   644
+  ],
+  "wall_transition.png": [
+   52,
+   644
+  ],
+  "crumble.png": [
+   104,
+   644
+  ],
+  "bounce.png": [
+   156,
+   644
+  ],
+  "fling.png": [
+   200,
+   644
+  ],
+  "swing_tile.png": [
+   268,
+   644
+  ],
+  "swing_anchor.png": [
+   288,
+   644
+  ],
+  "wall_spike.png": [
+   320,
+   644
+  ],
+  "slick.png": [
+   342,
+   644
+  ],
+  "drop.png": [
+   364,
+   644
+  ],
+  "patrol.png": [
+   388,
+   644
+  ],
+  "new_lightning_spark.png": [
+   464,
+   644
+  ],
+  "new_lightning.png": [
+   484,
+   644
+  ],
+  "boss.png": [
+   0,
+   776
+  ],
+  "fx_ambient.png": [
+   324,
+   776
+  ],
+  "gateway.png": [
+   352,
+   776
+  ]
+ }
+}

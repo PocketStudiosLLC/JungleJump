@@ -9,7 +9,7 @@ var _speeds := [0.15, 0.4]
 
 
 func _ready() -> void:
-	var pal: Dictionary = Zones.LIST[0]
+	var pal: Dictionary = Biomes.palette("jungle", "night")
 	for i in 2:
 		var holder := Node2D.new()
 		var art := Backdrop._Layer.new(i, [11, 23][i])

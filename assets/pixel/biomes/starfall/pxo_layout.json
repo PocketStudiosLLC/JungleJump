@@ -1,0 +1,84 @@
+{
+ "size": [
+  720,
+  812
+ ],
+ "sprites": {
+  "bg_far.png": [
+   0,
+   0
+  ],
+  "bg_mid.png": [
+   240,
+   0
+  ],
+  "bg_near.png": [
+   480,
+   0
+  ],
+  "wall.png": [
+   0,
+   644
+  ],
+  "wall_transition.png": [
+   52,
+   644
+  ],
+  "crumble.png": [
+   104,
+   644
+  ],
+  "bounce.png": [
+   156,
+   644
+  ],
+  "fling.png": [
+   200,
+   644
+  ],
+  "swing_tile.png": [
+   268,
+   644
+  ],
+  "swing_anchor.png": [
+   288,
+   644
+  ],
+  "wall_spike.png": [
+   320,
+   644
+  ],
+  "drop.png": [
+   342,
+   644
+  ],
+  "diver.png": [
+   366,
+   644
+  ],
+  "swarm_unit.png": [
+   434,
+   644
+  ],
+  "swarm_home.png": [
+   466,
+   644
+  ],
+  "boss.png": [
+   0,
+   744
+  ],
+  "taxi.png": [
+   312,
+   744
+  ],
+  "fx_ambient.png": [
+   396,
+   744
+  ],
+  "gateway.png": [
+   424,
+   744
+  ]
+ }
+}

@@ -113,22 +113,23 @@ const POWERUP_TABLE := [            # [type, min height m, weight]
 	["lantern", 2200.0, 2.5],
 ]
 
-# Rival Monkey (spec §4.3)
-const MONKEY_FIRST_M := 1000.0
-const MONKEY_EVERY_M := 1000.0
+# Hive Hollow honey: clinging is fine but the next leap is shorter (spec §16.4 #7)
+const HONEY_LEAP := 0.7
 
 # Storm Crown: rain makes bark slippery
 const STORM_GRIP_MULT := 0.6
 
 
-static func pick_powerup(height_m: float, rng: RandomNumberGenerator) -> String:
+## allow_taxi: only biomes with a taxi character spawn the taxi (spec §16.4.1);
+## elsewhere its weight goes to the other power-ups.
+static func pick_powerup(height_m: float, rng: RandomNumberGenerator, allow_taxi := true) -> String:
 	var total := 0.0
 	for row in POWERUP_TABLE:
-		if height_m >= row[1]:
+		if height_m >= row[1] and (allow_taxi or row[0] != "taxi"):
 			total += row[2]
 	var roll := rng.randf() * total
 	for row in POWERUP_TABLE:
-		if height_m >= row[1]:
+		if height_m >= row[1] and (allow_taxi or row[0] != "taxi"):
 			roll -= row[2]
 			if roll <= 0.0:
 				return row[0]

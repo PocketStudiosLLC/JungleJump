@@ -1,0 +1,16 @@
+{
+ "frame_size": [
+  18,
+  48
+ ],
+ "animations": [
+  {
+   "name": "grow",
+   "first": 0,
+   "count": 4,
+   "fps": 12,
+   "loop": false,
+   "strip": "new_grow_spike_grow.png"
+  }
+ ]
+}

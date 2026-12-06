@@ -1,0 +1,24 @@
+{
+ "frame_size": [
+  16,
+  16
+ ],
+ "animations": [
+  {
+   "name": "idle",
+   "first": 0,
+   "count": 1,
+   "fps": 1,
+   "loop": true,
+   "strip": "new_beam_emitter_idle.png"
+  },
+  {
+   "name": "fire",
+   "first": 1,
+   "count": 1,
+   "fps": 1,
+   "loop": false,
+   "strip": "new_beam_emitter_fire.png"
+  }
+ ]
+}

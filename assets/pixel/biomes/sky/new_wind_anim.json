@@ -1,0 +1,16 @@
+{
+ "frame_size": [
+  32,
+  16
+ ],
+ "animations": [
+  {
+   "name": "idle",
+   "first": 0,
+   "count": 4,
+   "fps": 12,
+   "loop": true,
+   "strip": "new_wind_idle.png"
+  }
+ ]
+}

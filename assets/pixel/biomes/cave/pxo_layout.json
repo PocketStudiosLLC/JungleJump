@@ -1,0 +1,92 @@
+{
+ "size": [
+  720,
+  808
+ ],
+ "sprites": {
+  "bg_far.png": [
+   0,
+   0
+  ],
+  "bg_mid.png": [
+   240,
+   0
+  ],
+  "bg_near.png": [
+   480,
+   0
+  ],
+  "wall.png": [
+   0,
+   644
+  ],
+  "wall_transition.png": [
+   52,
+   644
+  ],
+  "crumble.png": [
+   104,
+   644
+  ],
+  "bounce.png": [
+   156,
+   644
+  ],
+  "fling.png": [
+   200,
+   644
+  ],
+  "swing_tile.png": [
+   268,
+   644
+  ],
+  "swing_anchor.png": [
+   288,
+   644
+  ],
+  "wall_spike.png": [
+   320,
+   644
+  ],
+  "slick.png": [
+   342,
+   644
+  ],
+  "drop.png": [
+   364,
+   644
+  ],
+  "lurker_pocket.png": [
+   382,
+   644
+  ],
+  "lurker_lunge.png": [
+   418,
+   644
+  ],
+  "patrol.png": [
+   514,
+   644
+  ],
+  "diver.png": [
+   606,
+   644
+  ],
+  "taxi.png": [
+   0,
+   744
+  ],
+  "boss.png": [
+   102,
+   744
+  ],
+  "fx_ambient.png": [
+   458,
+   744
+  ],
+  "gateway.png": [
+   486,
+   744
+  ]
+ }
+}

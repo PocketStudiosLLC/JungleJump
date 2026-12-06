@@ -1,0 +1,64 @@
+{
+ "id": "storm",
+ "name": "Storm Cliffs",
+ "from_m": 3500,
+ "to_m": 4000,
+ "palettes": {
+  "night": {
+   "bg_top": "#020308",
+   "bg_bot": "#0c121e",
+   "tint": "#a7b2c4",
+   "far": "#0d131d",
+   "mid": "#152030",
+   "near": "#020306",
+   "dark": 0.5,
+   "rain": 1.0,
+   "stars": 0.0,
+   "rim": "#8ff4ff"
+  },
+  "day": {
+   "bg_top": "#5a6470",
+   "bg_bot": "#2a323c",
+   "tint": "#c8d0d8",
+   "far": "#3a4450",
+   "mid": "#2a3440",
+   "near": "#0a0e12",
+   "dark": 0.2,
+   "rain": 1.0,
+   "stars": 0.0,
+   "rim": "#ffe9a8"
+  }
+ },
+ "roles": {
+  "wall": "wall.png",
+  "wall_transition": "wall_transition.png",
+  "crumble": "crumble.png",
+  "bg_far": "bg_far.png",
+  "bg_mid": "bg_mid.png",
+  "bg_near": "bg_near.png",
+  "bounce": "bounce.png",
+  "fling": "fling.png",
+  "swing_tile": "swing_tile.png",
+  "swing_anchor": "swing_anchor.png",
+  "wall_spike": "wall_spike.png",
+  "slick": "slick.png",
+  "drop": "drop.png",
+  "patrol": "patrol.png",
+  "new_lightning_spark": "new_lightning_spark.png",
+  "new_lightning": "new_lightning.png",
+  "boss": "boss.png",
+  "fx_ambient": "fx_ambient.png",
+  "gateway": "gateway.png"
+ },
+ "anims": {
+  "patrol": "patrol_anim.json",
+  "new_lightning_spark": "new_lightning_spark_anim.json",
+  "new_lightning": "new_lightning_anim.json",
+  "boss": "boss_anim.json",
+  "fx_ambient": "fx_ambient_anim.json"
+ },
+ "notes": {
+  "new_lightning": "NEW lightning strike: new_lightning_spark crawls down the strike column (~1 s), then 'strike' plays across the column (stretch the bolt vertically). The whole screen flashes.",
+  "boss": "Thunderbird: 'windup' calls lightning (spawn new_lightning_spark at the spider's X), 'attack' = strike."
+ }
+}

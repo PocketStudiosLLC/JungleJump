@@ -1,0 +1,65 @@
+{
+ "id": "hive",
+ "name": "Hive Hollow",
+ "from_m": 3000,
+ "to_m": 3500,
+ "palettes": {
+  "night": {
+   "bg_top": "#120802",
+   "bg_bot": "#3a1c06",
+   "tint": "#ffd8a0",
+   "far": "#4a2a08",
+   "mid": "#5a3410",
+   "near": "#140802",
+   "dark": 0.0,
+   "rain": 0.0,
+   "stars": 0.0,
+   "rim": "#8ff4ff"
+  },
+  "day": {
+   "bg_top": "#ffd060",
+   "bg_bot": "#ff9a30",
+   "tint": "#fff4d0",
+   "far": "#e0a040",
+   "mid": "#c07a20",
+   "near": "#3a1c04",
+   "dark": 0.0,
+   "rain": 0.0,
+   "stars": 0.0,
+   "rim": "#ffe9a8"
+  }
+ },
+ "roles": {
+  "wall": "wall.png",
+  "wall_transition": "wall_transition.png",
+  "crumble": "crumble.png",
+  "bg_far": "bg_far.png",
+  "bg_mid": "bg_mid.png",
+  "bg_near": "bg_near.png",
+  "bounce": "bounce.png",
+  "fling": "fling.png",
+  "swing_tile": "swing_tile.png",
+  "swing_anchor": "swing_anchor.png",
+  "wall_spike": "wall_spike.png",
+  "slick": "slick.png",
+  "drop": "drop.png",
+  "swarm_unit": "swarm_unit.png",
+  "swarm_home": "swarm_home.png",
+  "diver": "diver.png",
+  "taxi": "taxi.png",
+  "boss": "boss.png",
+  "fx_ambient": "fx_ambient.png",
+  "gateway": "gateway.png"
+ },
+ "anims": {
+  "swarm_unit": "swarm_unit_anim.json",
+  "diver": "diver_anim.json",
+  "taxi": "taxi_anim.json",
+  "boss": "boss_anim.json",
+  "fx_ambient": "fx_ambient_anim.json"
+ },
+ "notes": {
+  "slick": "NEW honey drip (slick variant): sticky, not slippery. Clinging is fine, but the next jump is shorter.",
+  "boss": "Hornet Queen: hovers at the top. 'windup' = eyes white, then drops honey blobs (drop.png) or sends a guard swarm."
+ }
+}

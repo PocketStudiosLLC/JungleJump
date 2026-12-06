@@ -1,0 +1,16 @@
+{
+ "frame_size": [
+  17,
+  13
+ ],
+ "animations": [
+  {
+   "name": "idle",
+   "first": 0,
+   "count": 2,
+   "fps": 14,
+   "loop": true,
+   "strip": "swarm_unit_idle.png"
+  }
+ ]
+}

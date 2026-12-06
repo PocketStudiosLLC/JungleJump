@@ -12,9 +12,20 @@ import math, os, subprocess
 K = "#07070c"
 
 
+def mix(a, b, t=.5):
+    """Blend two #rrggbb colours (t = 0 -> a, 1 -> b)."""
+    ca = [int(a[k:k + 2], 16) for k in (1, 3, 5)]
+    cb = [int(b[k:k + 2], 16) for k in (1, 3, 5)]
+    return "#%02x%02x%02x" % tuple(int(round(ca[i] + (cb[i] - ca[i]) * t)) for i in range(3))
+
+
 class Mat:
     def __init__(self, dark, shadow, mid, light, rim):
         self.dark, self.shadow, self.mid, self.light, self.rim = dark, shadow, mid, light, rim
+        ok = all(len(c) == 7 for c in (shadow, mid, light))
+        # in-between tones for soft, two-step shading (the "smooth" pass)
+        self.hl = mix(light, mid) if ok else light       # second row under a lit top edge
+        self.sh = mix(mid, shadow) if ok else shadow     # first row of the core-shadow band
 
 
 def inside(x, y, poly):
@@ -66,12 +77,49 @@ class Spr:
         self.parts.append((name, mat, flags))
         return len(self.parts) - 1
 
+    SUB = ((.5, .5), (.2, .2), (.8, .2), (.2, .8), (.8, .8))
+
     def _fill(self, idx, test, bbox=None):
+        """Coverage fill: a pixel joins the part when >= 3 of 5 sample points are inside
+        (smoother, more even edges than a single centre test)."""
         x0, y0, x1, y1 = bbox or (0, 0, self.w, self.h)
         for y in range(max(0, int(y0) - 1), min(self.h, int(y1) + 2)):
             for x in range(max(0, int(x0) - 1), min(self.w, int(x1) + 2)):
-                if test(x + .5, y + .5):
+                n = 0
+                for k, (sx, sy) in enumerate(self.SUB):
+                    if test(x + sx, y + sy):
+                        n += 1
+                    if n >= 3 or n + (4 - k) < 3:
+                        break
+                if n >= 3:
                     self.grid[y][x] = idx
+
+    def _clean(self):
+        """Silhouette clean-up per part: drop one-pixel spurs and specks, fill one-pixel notches.
+        Thin lines (1-2 px vines, strings) survive because their pixels have line neighbours."""
+        g = self.grid
+        for _ in range(2):
+            changes = []
+            for y in range(self.h):
+                for x in range(self.w):
+                    i = g[y][x]
+                    nb = [self.at(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+                    if i is None:
+                        for j in set(q for q in nb if q is not None):
+                            if nb.count(j) >= 3:
+                                changes.append((x, y, j)); break
+                        continue
+                    same = [k for k, q in enumerate(nb) if q == i]
+                    if len(same) == 0:
+                        others = [q for q in nb if q is not None]
+                        changes.append((x, y, max(set(others), key=others.count) if len(others) >= 3 else None))
+                    elif len(same) == 1 and sum(q is not None for q in nb) == 1:
+                        dx, dy = ((1, 0), (-1, 0), (0, 1), (0, -1))[same[0]]
+                        qx, qy = x + dx, y + dy
+                        if sum(self.at(qx + a, qy + b) == i for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))) >= 3:
+                            changes.append((x, y, None))
+            for x, y, v in changes:
+                g[y if not self.wrap_y else y % self.h][x] = v
 
     def _shifts(self):
         return (0, -self.h, self.h) if self.wrap_y else (0,)
@@ -127,7 +175,9 @@ class Spr:
             return self.grid[y][x]
         return None
 
-    def render(self, outline=True, band=0.6):
+    def render(self, outline=True, band=0.6, smooth=True):
+        if smooth:
+            self._clean()
         col, ext = {}, {}
         for y in range(self.h):
             for x in range(self.w):
@@ -152,8 +202,11 @@ class Spr:
                 else:
                     c = m.mid
                     t, b = ext[(i, x)]
-                    if not fl.get("noband") and b - t >= 6 and y > t + band * (b - t):
-                        c = m.shadow
+                    cut = t + band * (b - t)
+                    if not fl.get("noband") and b - t >= 6 and y > cut:
+                        c = m.sh if (smooth and y - 1 <= cut) else m.shadow
+                    elif smooth and b - t >= 5 and self.at(x, y - 2) != i and not fl.get("flat"):
+                        c = m.hl
                 if not fl.get("noseam"):
                     for q in (up, lf, dn, rt):
                         if q is not None and q < i and not self.parts[q][2].get("noseam"):

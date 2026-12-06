@@ -76,6 +76,30 @@ func _ready() -> void:
 		SettingsPanel.open(self, _refresh))
 	v.add_child(settings)
 
+	# Playtest: start in any biome, force day or night (spec §16).
+	var test_row := HBoxContainer.new()
+	test_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	test_row.add_theme_constant_override("separation", 16)
+	var biome_btn := UIKit.button("", 28, Vector2(300, 72))
+	var mode_btn := UIKit.button("", 28, Vector2(200, 72))
+	var refresh := func():
+		var id := Biomes.test_start if Biomes.test_start != "" else "jungle"
+		biome_btn.text = "Start: " + Biomes.display_name(id)
+		mode_btn.text = Biomes.test_mode.capitalize() if Biomes.test_mode != "" else "Day/Night: ?"
+	refresh.call()
+	biome_btn.pressed.connect(func():
+		Audio.sfx("click")
+		var i := maxi(Biomes.ORDER.find(Biomes.test_start), 0)
+		Biomes.test_start = Biomes.ORDER[(i + 1) % Biomes.ORDER.size()]
+		refresh.call())
+	mode_btn.pressed.connect(func():
+		Audio.sfx("click")
+		Biomes.test_mode = {"": "day", "day": "night", "night": ""}[Biomes.test_mode]
+		refresh.call())
+	test_row.add_child(biome_btn)
+	test_row.add_child(mode_btn)
+	v.add_child(test_row)
+
 	if int(GameState.stats.runs) > 0:
 		var sm := GameState.run_summary()
 		v.add_child(UIKit.label("%d runs  -  median %d m" % [int(GameState.stats.runs), sm.median_m], 26, UIKit.MUTED))

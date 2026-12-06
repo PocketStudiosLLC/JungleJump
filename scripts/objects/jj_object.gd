@@ -4,10 +4,10 @@ extends Node2D
 ## the LEFT wall (origin = trunk inner face) and mirrored when side == 1.
 
 enum Kind { SPIKES, MOSS, FUNGUS, BRANCH, VINE, DROP, ROBIN, SNAKE, SPORE_SHROOM, SPORE, HIVE, BEE,
-	CRUMBLE, HORNBILL, MONKEY, POWERUP }
+	CRUMBLE, HORNBILL, MONKEY, POWERUP, BEAM, LIGHTNING, WIND, BOSS }
 
 const KIND_NAMES := ["spikes", "moss", "fungus", "branch", "vine", "falling object", "robin", "snake",
-	"spore mushroom", "spore", "bee hive", "bees", "crumbling bark", "hornbill", "rival monkey", "power-up"]
+	"spore mushroom", "spore", "bee hive", "bees", "crumbling bark", "hornbill", "rival monkey", "power-up", "light beam", "lightning", "wind", "boss"]
 
 var kind: Kind
 var active := true
@@ -15,11 +15,18 @@ var side := 0               # -1 left wall, 1 right wall, 0 free-floating
 var is_hazard := false
 var local_rect := Rect2()   # hit box in left-wall local space
 var game: Node
+var biome := "jungle"       # whose art this object wears (spec §16.3)
+var role := ""              # biome role it fills, for the death-cause name
 
 
 func _enter_tree() -> void:
 	if side == 1:
 		scale.x = -1.0
+
+
+## Name shown as the death cause ("" = the generic kind name).
+func cause_name() -> String:
+	return Biomes.cause_name(biome, role) if role != "" else ""
 
 
 ## Hazard-time delta: Slow-Mo Fruit scales this down.

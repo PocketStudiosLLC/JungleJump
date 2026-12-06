@@ -17,6 +17,7 @@ var _timer := 0.0
 var _reach := 0.0
 var _pocket: Sprite2D
 var _body: Sprite2D
+var _body_w := 48.0
 
 
 func _init(wall_side: int, mult: float) -> void:
@@ -29,12 +30,17 @@ func _init(wall_side: int, mult: float) -> void:
 
 
 func _ready() -> void:
-	_body = Art.sprite("snake_lunge", false)
+	_body = Sprite2D.new()
+	_body.centered = false
+	_body.texture = Biomes.first_frame(biome, "lurker_lunge")
+	_body_w = _body.texture.get_width() if _body.texture else 48.0
 	_body.region_enabled = true
 	_body.position = Vector2(0, -11)
 	_body.visible = false
 	add_child(_body)
-	_pocket = Art.sprite("snake_pocket", false)
+	_pocket = Sprite2D.new()
+	_pocket.centered = false
+	_pocket.texture = Biomes.tex(biome, "lurker_pocket")
 	_pocket.position = Vector2(-14, -16)
 	add_child(_pocket)
 	_pocket.modulate = Color(0.6, 0.6, 0.7)
@@ -84,8 +90,8 @@ func _physics_process(delta: float) -> void:
 
 func _set_reach(r: float) -> void:
 	_reach = clampf(r, 0.0, REACH)
-	var w := maxf(_reach, 1.0)
-	_body.region_rect = Rect2(REACH - w, 0, w, 22)
+	var w := clampf(_reach * _body_w / REACH, 1.0, _body_w)
+	_body.region_rect = Rect2(_body_w - w, 0, w, 22)
 	local_rect = Rect2(2, -6, maxf(_reach - 4.0, 0.0), 12)
 
 

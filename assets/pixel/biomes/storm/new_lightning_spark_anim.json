@@ -1,0 +1,16 @@
+{
+ "frame_size": [
+  8,
+  8
+ ],
+ "animations": [
+  {
+   "name": "idle",
+   "first": 0,
+   "count": 2,
+   "fps": 12,
+   "loop": true,
+   "strip": "new_lightning_spark_idle.png"
+  }
+ ]
+}

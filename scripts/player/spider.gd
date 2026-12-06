@@ -25,11 +25,13 @@ var tumbling := false       # knocked loose and stun is over: tap to recover
 var grip_timer := 0.0
 var slip_speed := 0.0
 var on_moss := false
+var on_honey := false
 var stun_timer := 0.0
 var invuln_timer := 0.0
 var has_helmet := false
 var last_hit_kind := -1
 var last_hit_time := -100.0
+var last_hit_name := ""
 
 var hang_obj: JJObject = null
 var hang_d := 0.0
@@ -49,7 +51,8 @@ var sprite: AnimatedSprite2D
 var trail: CPUParticles2D
 var preview: AimPreview
 var _helmet: Sprite2D
-var _toucan: Sprite2D
+var _toucan: AnimatedSprite2D
+var _taxi_y := -24.0
 var _sweat: Fx
 var _scrape: Fx
 var _stars: Fx
@@ -70,7 +73,7 @@ func _ready() -> void:
 	_helmet.visible = false
 	add_child(_helmet)
 
-	_toucan = Art.sprite("toucan_taxi")
+	_toucan = AnimatedSprite2D.new()
 	_toucan.position = Vector2(0, -24)
 	_toucan.visible = false
 	_toucan.z_index = 1
@@ -204,7 +207,9 @@ func is_slipping() -> bool:
 
 func _update_cling(delta: float) -> void:
 	var r := rect()
-	on_moss = game.wall_effect_at(r, side, JJObject.Kind.MOSS)
+	var patch: WallPatch = game.wall_patch_at(r, side)
+	on_moss = patch != null and not patch.sticky
+	on_honey = patch != null and patch.sticky
 	var crumble: CrumbleBark = game.crumble_at(r, side)
 	if crumble:
 		crumble.step_on()
@@ -221,6 +226,7 @@ func _update_cling(delta: float) -> void:
 
 
 func _update_air(delta: float) -> void:
+	velocity += game.air_force(position, velocity) * delta
 	velocity.y += Tuning.GRAVITY * delta
 	position += velocity * delta
 	for s in [-1, 1]:
@@ -278,7 +284,7 @@ func _update_taxi(delta: float) -> void:
 	position.y -= step
 	taxi_left -= step
 	position.x = move_toward(position.x, Tuning.WORLD_W * 0.5, 80.0 * delta)
-	_toucan.position.y = -24.0 + sin(clock * 12.0) * 1.5
+	_toucan.position.y = _taxi_y + sin(clock * 12.0) * 1.5
 	if taxi_left <= 0.0:
 		_toucan.visible = false
 		state = State.AIR
@@ -331,7 +337,9 @@ func _leap() -> void:
 	leave_time = clock
 	started = true
 	state = State.AIR
-	velocity = Vector2(-side * Tuning.LEAP_VX, -Tuning.LEAP_VY)
+	var k := Tuning.HONEY_LEAP if on_honey else 1.0
+	on_honey = false
+	velocity = Vector2(-side * Tuning.LEAP_VX, -Tuning.LEAP_VY * k)
 	Fx.spawn(game.world, "jump_dust", Vector2(Tuning.cling_x(side) + side * 6.0, position.y + 6), 16, side == 1)
 	Audio.sfx("jump")
 	_lock_anim("leap")
@@ -379,7 +387,7 @@ func _bounce(o: JJObject) -> void:
 	started = true
 	tumbling = false
 	state = State.AIR
-	velocity = Vector2(-o.side * Tuning.BOUNCE_V.x, Tuning.BOUNCE_V.y)
+	velocity = (o as Fungus).bounce_velocity()
 	_squash(Vector2(1.3, 0.7))
 	Fx.spawn(game.world, "boing_ring", o.to_world(Vector2(16, -8)), 16)
 	Audio.sfx("boing")
@@ -442,6 +450,7 @@ func take_hit(o: JJObject) -> void:
 	debug_prev_state = state
 	last_hit_kind = o.kind
 	last_hit_time = clock
+	last_hit_name = o.cause_name()
 	Fx.spawn(game.world, "hit_spark", (position + o.global_position) * 0.5, 17)
 	if has_helmet:
 		set_helmet(false)
@@ -482,7 +491,11 @@ func set_helmet(on: bool) -> void:
 	_helmet.visible = on
 
 
-func start_taxi(distance_px: float) -> void:
+func start_taxi(distance_px: float, biome_id := "jungle") -> void:
+	_toucan.sprite_frames = Biomes.frames(biome_id, "taxi")
+	_toucan.play("idle")
+	var ft := _toucan.sprite_frames.get_frame_texture("idle", 0) if _toucan.sprite_frames.has_animation("idle") else null
+	_taxi_y = -(ft.get_height() * 0.5 + 10.0) if ft else -24.0
 	if state == State.HANG:
 		_drop_from_hang()
 	started = true

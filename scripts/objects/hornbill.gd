@@ -11,7 +11,7 @@ var velocity := Vector2.ZERO
 var _p := P.WAIT
 var _timer := 0.0
 var _rel_y := 0.0
-var _sprite: Sprite2D
+var _sprite: AnimatedSprite2D
 var _arrow: Sprite2D
 
 
@@ -28,7 +28,9 @@ func _init(trig_y: float, m: float) -> void:
 func _ready() -> void:
 	z_index = 4
 	position = Vector2(Tuning.WORLD_W * 0.5, trigger_y)
-	_sprite = Art.sprite("hornbill")
+	if biome == "sky":
+		mult *= 1.15  # eagles are bigger, faster hornbills
+	_sprite = Biomes.anim_sprite(biome, "diver")
 	_sprite.visible = false
 	_sprite.flip_h = from_side > 0.0  # art faces right; flip when flying left
 	add_child(_sprite)

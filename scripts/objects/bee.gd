@@ -7,7 +7,7 @@ var speed := 70.0
 var velocity := Vector2.ZERO
 var _t := 0.0
 var _seed := 0.0
-var _sprite: Sprite2D
+var _sprite: AnimatedSprite2D
 
 
 func _init(mult: float, index: int) -> void:
@@ -19,7 +19,7 @@ func _init(mult: float, index: int) -> void:
 
 
 func _ready() -> void:
-	_sprite = Art.sprite("bee")
+	_sprite = Biomes.anim_sprite(biome, "swarm_unit")
 	add_child(_sprite)
 
 

@@ -18,7 +18,9 @@ func _ready() -> void:
 	_pivot = Node2D.new()
 	_pivot.position = Vector2(-8, 0)
 	add_child(_pivot)
-	var s := Art.sprite("branch", false)
+	var s := Sprite2D.new()
+	s.centered = false
+	s.texture = Biomes.tex(biome, "fling")
 	s.position = Vector2(0, -11)
 	_pivot.add_child(s)
 

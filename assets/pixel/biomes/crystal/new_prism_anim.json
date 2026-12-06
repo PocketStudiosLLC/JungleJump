@@ -1,0 +1,16 @@
+{
+ "frame_size": [
+  18,
+  20
+ ],
+ "animations": [
+  {
+   "name": "idle",
+   "first": 0,
+   "count": 2,
+   "fps": 4,
+   "loop": true,
+   "strip": "new_prism_idle.png"
+  }
+ ]
+}

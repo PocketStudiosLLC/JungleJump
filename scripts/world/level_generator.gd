@@ -55,6 +55,8 @@ func _pick(h: float) -> Dictionary:
 			continue
 		if c.id == _last_id:
 			continue
+		if c.get("needs", "") == "special" and Biomes.specials(game.biomes.id_at(h)).is_empty():
+			continue
 		# Helpers get rarer up high: breathers keep weight, normals gain weight with height.
 		var w: float = c.weight
 		pool.append([c, w])
@@ -72,48 +74,115 @@ func _pick(h: float) -> Dictionary:
 	return pool[-1][0]
 
 
+## Chunk entry type -> biome role (spec §16.3). The biome at the entry's height
+## decides which art, stats and class fill the role.
+const TYPE_ROLE := {
+	"spikes": "wall_spike", "moss": "slick", "fungus": "bounce", "branch": "fling", "vine": "swing",
+	"drop": "drop", "robin": "patrol", "snake": "lurker", "spore": "shooter", "hive": "swarm",
+	"crumble": "crumble", "hornbill": "diver", "special": "special",
+}
+const WALL_GAP := 46.0  # min px between two wall objects on the same side
+
+
 func _build(chunk: Dictionary, bottom_y: float, h: float) -> void:
 	var mult := Tuning.hazard_speed_mult(h)
 	var gap := Tuning.WALL_R - Tuning.WALL_L
+	var occupied: Array = []
+	for e in chunk.entries:
+		if e.has("s"):
+			occupied.append([int(e.s), bottom_y - float(e.y) * Tuning.chunk_px()])
 	for e in chunk.entries:
 		var y: float = bottom_y - float(e.y) * Tuning.chunk_px()
-		var o: JJObject = null
-		match e.t:
-			"spikes":
-				o = WallPatch.new(JJObject.Kind.SPIKES, e.s)
-			"moss":
-				o = WallPatch.new(JJObject.Kind.MOSS, e.s)
-			"fungus":
-				o = Fungus.new(e.s)
-			"branch":
-				o = Branch.new(e.s)
-			"vine":
-				var sway := 0.18 + clampf(h / 3000.0, 0.0, 1.0) * 0.25
-				o = Vine.new(float(e.get("len", 70)), sway)
-				o.position = Vector2(Tuning.WALL_L + gap * float(e.x), y)
-			"drop":
-				var which: String = DROP_VARIANTS[rng.randi() % DROP_VARIANTS.size()]
-				o = DropHazard.new(Tuning.WALL_L + gap * float(e.x), y, mult, which)
-			"robin":
-				o = Robin.new(e.mode == "h", mult)
-				o.position = Vector2(Tuning.WALL_L + gap * float(e.get("x", 0.5)), y)
-			"snake":
-				o = Snake.new(e.s, mult)
-			"spore":
-				o = SporeShroom.new(e.s, mult)
-			"hive":
-				o = BeeHive.new(e.s, mult)
-			"crumble":
-				o = CrumbleBark.new(e.s)
-			"hornbill":
-				o = Hornbill.new(y, mult)
-			"power":
-				if rng.randf() > float(e.get("chance", Tuning.POWERUP_CHANCE)):
-					continue
-				o = PowerUp.new(String(e.get("p", Tuning.pick_powerup(h, rng))))
-				o.position = Vector2(Tuning.WALL_L + gap * float(e.get("x", 0.5)), y)
+		var b: String = game.biomes.spawn_id(_height_at(y), rng)
+		if e.t == "power":
+			if rng.randf() > float(e.get("chance", Tuning.POWERUP_CHANCE)):
+				continue
+			var p := PowerUp.new(String(e.get("p", Tuning.pick_powerup(h, rng, Biomes.has_taxi(b)))))
+			p.biome = b
+			p.position = Vector2(Tuning.WALL_L + gap * float(e.get("x", 0.5)), y)
+			game.add_object(p)
+			continue
+		var r: String = TYPE_ROLE.get(e.t, "")
+		if r == "special":
+			var sp := Biomes.specials(b)
+			if sp.is_empty():
+				continue
+			r = sp[rng.randi() % sp.size()]
+		else:
+			var res := Biomes.cast(b, r)
+			b = res[0]
+			r = res[1]
+		if r == "":
+			continue
+		var o := _make(r, e, y, h, mult, gap, occupied, b)
 		if o == null:
 			continue
+		o.biome = b
+		o.role = r
 		if o.side != 0:
 			o.position = Vector2(Tuning.WALL_L if o.side < 0 else Tuning.WALL_R, y)
 		game.add_object(o)
+
+
+func _make(r: String, e: Dictionary, y: float, h: float, mult: float, gap: float, occupied: Array, b: String) -> JJObject:
+	var x := Tuning.WALL_L + gap * float(e.get("x", rng.randf_range(0.3, 0.7)))
+	if r in Biomes.WALL_ROLES:
+		var s := _side_for(e, y, occupied)
+		if s == 0:
+			return null
+		match r:
+			"wall_spike": return WallPatch.new(JJObject.Kind.SPIKES, s)
+			"slick": return WallPatch.new(JJObject.Kind.MOSS, s)
+			"bounce": return Fungus.new(s)
+			"puffball": return Fungus.new(s, true)
+			"fling": return Branch.new(s)
+			"crumble": return CrumbleBark.new(s)
+			"lurker": return Snake.new(s, mult)
+			"shooter": return SporeShroom.new(s, mult)
+			"swarm": return BeeHive.new(s, mult)
+			"grow_spike": return GrowSpike.new(s, mult)
+		return null
+	var o: JJObject = null
+	match r:
+		"swing":
+			var sway := 0.18 + clampf(h / 3000.0, 0.0, 1.0) * 0.25
+			o = Vine.new(float(e.get("len", 70)), sway)
+			o.position = Vector2(x, y)
+		"drop":
+			var which: String = DROP_VARIANTS[rng.randi() % DROP_VARIANTS.size()] if b == "jungle" else "biome"
+			o = DropHazard.new(x, y, mult, which)
+		"patrol":
+			o = Robin.new(String(e.get("mode", "h")) == "h", mult)
+			o.position = Vector2(Tuning.WALL_L + gap * float(e.get("x", 0.5)), y)
+		"diver":
+			o = Hornbill.new(y, mult)
+		"beam":
+			o = LightBeam.new(mult)
+			o.position = Vector2(Tuning.WALL_L, y)
+		"lightning":
+			o = Lightning.new(x, y, mult)
+		"dust_devil", "wind":
+			o = WindColumn.new()
+			o.position = Vector2(clampf(x, Tuning.WALL_L + 40.0, Tuning.WALL_R - 40.0), y)
+		"prism":
+			o = PowerUp.new("prism")
+			o.position = Vector2(x, y)
+	return o
+
+
+## Wall side for an entry: its own "s", or (for a free entry recast as a wall
+## object) whichever wall has room. 0 = no room.
+func _side_for(e: Dictionary, y: float, occupied: Array) -> int:
+	if e.has("s"):
+		return int(e.s)
+	var first := -1 if rng.randf() < 0.5 else 1
+	for s in [first, -first]:
+		var free := true
+		for o in occupied:
+			if o[0] == s and absf(o[1] - y) < WALL_GAP:
+				free = false
+				break
+		if free:
+			occupied.append([s, y])
+			return s
+	return 0

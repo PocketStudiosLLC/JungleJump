@@ -1,0 +1,61 @@
+{
+ "id": "jungle",
+ "name": "Jungle Canopy",
+ "from_m": 0,
+ "to_m": 500,
+ "palettes": {
+  "night": {
+   "bg_top": "#070a18",
+   "bg_bot": "#0f2329",
+   "tint": "#d4dcef",
+   "far": "#12213a",
+   "mid": "#1a2f4a",
+   "near": "#05080f",
+   "dark": 0.0,
+   "rain": 0.0,
+   "stars": 0.15,
+   "rim": "#8ff4ff"
+  },
+  "day": {
+   "bg_top": "#8ad0c8",
+   "bg_bot": "#e0f0c0",
+   "tint": "#ffffff",
+   "far": "#5a9a78",
+   "mid": "#3a7a58",
+   "near": "#0a2014",
+   "dark": 0.0,
+   "rain": 0.0,
+   "stars": 0.0,
+   "rim": "#ffe9a8"
+  }
+ },
+ "roles": {
+  "wall": "../../bark_wall_tile.png",
+  "bg_far": "../../bg_far.png",
+  "bg_mid": "../../bg_mid.png",
+  "bg_near": "../../bg_near.png",
+  "bounce": "../../bounce_fungus.png",
+  "fling": "../../branch.png",
+  "swing_tile": "../../vine_tile.png",
+  "swing_anchor": "../../vine_anchor.png",
+  "wall_spike": "../../spikes.png",
+  "slick": "../../moss_patch.png",
+  "crumble": "../../crumbling_bark.png",
+  "drop": "../../coconut.png",
+  "patrol": "../../robin.png",
+  "lurker_pocket": "../../snake_pocket.png",
+  "lurker_lunge": "../../snake_lunge.png",
+  "shooter": "../../spore_mushroom.png",
+  "shot": "../../spore.png",
+  "swarm_home": "../../bee_hive.png",
+  "swarm_unit": "../../bee.png",
+  "diver": "../../hornbill.png",
+  "boss": "../../rival_monkey.png",
+  "taxi": "../../toucan_taxi.png",
+  "fx_ambient": "../../firefly.png"
+ },
+ "anims": {},
+ "notes": {
+  "palettes": "night = the old Moonlit Floor zone; day is new."
+ }
+}

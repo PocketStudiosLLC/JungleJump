@@ -1,6 +1,9 @@
 class_name WallPatch
 extends JJObject
-## Static wall-mounted patch: spikes (hazard) or slippery moss (effect).
+## Static wall-mounted patch: spikes (hazard, role "wall_spike") or slippery moss
+## (effect, role "slick"). In Hive Hollow the slick is sticky honey instead (spec §16.4).
+
+var sticky := false
 
 
 func _init(patch_kind: Kind, wall_side: int) -> void:
@@ -14,6 +17,9 @@ func _init(patch_kind: Kind, wall_side: int) -> void:
 
 
 func _ready() -> void:
-	var s := Art.sprite("spikes" if kind == Kind.SPIKES else "moss_patch", false)
+	sticky = kind == Kind.MOSS and biome == "hive"
+	var s := Sprite2D.new()
+	s.centered = false
+	s.texture = Biomes.tex(biome, "wall_spike" if kind == Kind.SPIKES else "slick")
 	s.position = Vector2(-4, -24 if kind == Kind.SPIKES else -22)
 	add_child(s)

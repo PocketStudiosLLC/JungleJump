@@ -20,7 +20,9 @@ func _init(wall_side: int) -> void:
 
 func _ready() -> void:
 	z_index = 1
-	_sprite = Art.sprite("crumbling_bark", false)
+	_sprite = Sprite2D.new()
+	_sprite.centered = false
+	_sprite.texture = Biomes.tex(biome, "crumble")
 	_sprite.position = Vector2(-48, -HALF_H)
 	add_child(_sprite)
 
